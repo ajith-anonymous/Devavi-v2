@@ -1,0 +1,123 @@
+/* Devavi v2 — "Attention → Revenue"
+   Layout: full-bleed alternating bands (ink / paper / blue), 12-col editorial grid, oversized display type.
+   Fonts: Bricolage Grotesque (display) · Instrument Serif italic (voice) · Geist (text) · Geist Mono (data) */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Serif:ital@0;1&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #000000;
+  --paper: #ECECE7;
+  --blue: #4A2BFF;
+  --blue-soft: #B9AEFF;
+  --mute: #77777F;
+
+  /* page colours, tweened by the section theme engine */
+  --bg: var(--ink);
+  --fg: var(--paper);
+
+  /* shadcn tokens (used by toaster etc.) */
+  --background: #000000;
+  --foreground: #ECECE7;
+  --card: #15151c;
+  --card-foreground: #ECECE7;
+  --popover: #15151c;
+  --popover-foreground: #ECECE7;
+  --primary: #4A2BFF;
+  --primary-foreground: #ffffff;
+  --secondary: #1b1b23;
+  --secondary-foreground: #ECECE7;
+  --muted: #1b1b23;
+  --muted-foreground: #8a8a93;
+  --accent: #4A2BFF;
+  --accent-foreground: #ffffff;
+  --destructive: #ff4d4d;
+  --destructive-foreground: #ffffff;
+  --border: rgba(236,236,231,.12);
+  --input: rgba(236,236,231,.12);
+  --ring: #4A2BFF;
+  --chart-1: #4A2BFF; --chart-2: #B9AEFF; --chart-3: #77777F; --chart-4: #1b1b23; --chart-5: #ECECE7;
+  --radius: 0.75rem;
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { background: var(--bg); color: var(--fg); transition: none; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; text-wrap: balance; }
+  ::selection { background: var(--blue); color: #fff; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+}
+
+@layer utilities {
+  .wrap { @apply mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12; }
+  .fg { color: var(--fg); }
+  .bg-page { background: var(--bg); }
+  .border-fg { border-color: color-mix(in srgb, var(--fg) 16%, transparent); }
+  .text-fg-mute { color: color-mix(in srgb, var(--fg) 58%, transparent); }
+  .mono { font-family: var(--font-mono); letter-spacing: .02em; }
+  .label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .serif-i { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+  .display-xxl { font-size: clamp(3.4rem, 12.5vw, 13.5rem); line-height: .86; letter-spacing: -0.055em; font-weight: 700; }
+  .display-xl { font-size: clamp(2.8rem, 8vw, 8.5rem); line-height: .9; letter-spacing: -0.045em; font-weight: 650; }
+  .display-l { font-size: clamp(2.2rem, 5.2vw, 5.4rem); line-height: .95; letter-spacing: -0.04em; font-weight: 600; }
+  .display-m { font-size: clamp(1.7rem, 3vw, 3rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; }
+  .stroke-text { -webkit-text-stroke: 1.5px currentColor; color: transparent; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  .line-mask { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+}
+
+/* Marquee */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { display: flex; width: max-content; animation: marquee var(--dur, 30s) linear infinite; }
+.marquee.rev { animation-direction: reverse; }
+.marquee-pause:hover .marquee { animation-play-state: paused; }
+
+/* Custom cursor */
+.cursor { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; }
+.cursor-dot {
+  width: 10px; height: 10px; border-radius: 999px; background: var(--fg); box-shadow: 0 0 0 1.5px var(--bg);
+  transform: translate(-50%,-50%); transition: width .35s cubic-bezier(.2,.8,.2,1), height .35s cubic-bezier(.2,.8,.2,1);
+}
+.cursor.is-hover .cursor-dot { width: 56px; height: 56px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--fg), 0 0 0 1.5px color-mix(in srgb, var(--bg) 60%, transparent); }
+.cursor-label {
+  position: fixed; left: 0; top: 0; z-index: 101; pointer-events: none;
+  transform: translate(-50%,-50%) scale(0); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  background: var(--blue); color: #fff; border-radius: 999px; width: 96px; height: 96px;
+  display: flex; align-items: center; justify-content: center; font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.cursor-label.on { transform: translate(-50%,-50%) scale(1); }
+@media (hover: none), (pointer: coarse) { .cursor, .cursor-label { display: none; } }
+
+/* Link underline */
+.u-link { background: linear-gradient(currentColor,currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s cubic-bezier(.2,.8,.2,1); }
+.u-link:hover { background-size: 100% 1px; }
+
+/* Range input */
+input[type=range].range { -webkit-appearance: none; appearance: none; height: 2px; background: transparent; }
+input[type=range].range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 999px; background: var(--blue); border: 3px solid var(--paper); cursor: grab; margin-top: -10px; }
+input[type=range].range::-webkit-slider-runnable-track { height: 2px; background: transparent; }
+input[type=range].range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: var(--blue); border: 3px solid var(--paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none !important; }
+  *, *::before, *::after { transition-duration: .001ms !important; }
+}
