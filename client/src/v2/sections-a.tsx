@@ -65,13 +65,6 @@ export function Manifesto() {
             ))}
           </ul>
         </div>
-
-        <div className="mt-24 md:mt-36 grid md:grid-cols-12 gap-8 items-end">
-          <p className="label text-fg-mute md:col-span-3">The shift</p>
-          <Reveal as="h2" className="md:col-span-9 display-l font-display">
-            Growth isn’t about spending more. It’s about making every decision count.
-          </Reveal>
-        </div>
       </div>
     </section>
   );

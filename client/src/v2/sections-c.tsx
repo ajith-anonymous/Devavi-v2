@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'wouter';
-import { gsap, useIso, reduced, Reveal, Rise, Arrow, PillButton, IstClock, scrollToId } from './motion';
+import { gsap, useIso, reduced, Reveal, Arrow, PillButton, IstClock, scrollToId } from './motion';
 import {
   BOOK_CALL_URL,
   EMAIL,
@@ -12,56 +12,11 @@ import {
   LOCATION,
   caseStudies,
   faqs,
-  founders,
-  principles,
-  team,
   testimonials,
 } from '@/content/site';
 import { contactFormSchema, type ContactForm } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
 import { cn } from '@/lib/utils';
-
-/* ------------------------------------------------------------ Principles */
-export function Principles() {
-  return (
-    <section data-theme="paper" className="py-28 md:py-40">
-      <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8 mb-16 md:mb-24 items-end">
-          <p className="label text-fg-mute md:col-span-3">(06) Why Devavi</p>
-          <Reveal as="h2" className="md:col-span-9 display-xl font-display">
-            Not another agency. Your extended growth team.
-          </Reveal>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[color:color-mix(in_srgb,var(--fg)_16%,transparent)] border border-fg mb-20">
-          {[
-            { v: '<20', k: 'clients at a time, on purpose' },
-            { v: '2 wks', k: 'from yes to fully onboarded' },
-            { v: '1:1', k: 'every account led by a co-founder' },
-          ].map((s) => (
-            <div key={s.k} className="bg-page p-8 md:p-10">
-              <p className="font-display font-bold tracking-[-0.05em] leading-none text-7xl md:text-8xl">{s.v}</p>
-              <p className="mt-4 label text-fg-mute">{s.k}</p>
-            </div>
-          ))}
-        </div>
-
-        <ul className="border-t border-fg">
-          {principles.map((p) => (
-            <li key={p.no} className="group relative overflow-hidden border-b border-fg">
-              <span className="absolute inset-0 translate-y-full bg-blue transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:translate-y-0" />
-              <div className="relative grid grid-cols-12 gap-4 items-baseline py-8 md:py-10 transition-colors duration-500 group-hover:text-white">
-                <span className="col-span-2 md:col-span-1 mono text-sm opacity-60">{p.no}</span>
-                <h3 className="col-span-10 md:col-span-6 display-m font-display transition-transform duration-700 group-hover:translate-x-3">{p.title}</h3>
-                <p className="col-span-12 md:col-span-5 text-lg opacity-70 group-hover:opacity-100">{p.body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 /* ------------------------------------------------------------ Lab (AI × performance) */
 const LOG = [
@@ -98,7 +53,7 @@ export function Lab() {
     <section data-theme="ink" className="py-28 md:py-40">
       <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         <div className="lg:col-span-5">
-          <p className="label text-fg-mute mb-8">(07) AI × Performance</p>
+          <p className="label text-fg-mute mb-8">(06) AI × Performance</p>
           <h2 className="display-l font-display">
             Human judgement.
             <br />
@@ -188,7 +143,7 @@ export function Voices() {
   return (
     <section id="voices" data-theme="paper" className="py-28 md:py-40 overflow-hidden">
       <div className="wrap grid md:grid-cols-12 gap-8 mb-14 md:mb-20 items-end">
-        <p className="label text-fg-mute md:col-span-3">(08) Voices</p>
+        <p className="label text-fg-mute md:col-span-3">(07) Voices</p>
         <Reveal as="h2" className="md:col-span-9 display-xl font-display">
           Trust is earned. Not marketed.
         </Reveal>
@@ -234,63 +189,6 @@ export function Voices() {
   );
 }
 
-/* ------------------------------------------------------------ People */
-export function People() {
-  return (
-    <section id="about" data-theme="paper" className="pb-28 md:pb-40">
-      <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8 mb-14 md:mb-20 items-end border-t border-fg pt-16">
-          <p className="label text-fg-mute md:col-span-3">(09) People</p>
-          <Reveal as="h2" className="md:col-span-9 display-l font-display">
-            Good strategy starts with good people.
-          </Reveal>
-        </div>
-        <div className="grid md:grid-cols-2 gap-5">
-          {founders.map((f, i) => (
-            <Rise key={f.name} delay={i * 0.1}>
-              <article className="group relative overflow-hidden rounded-[24px] bg-ink text-paper min-h-[560px] flex flex-col">
-                <div className="relative h-72 overflow-hidden">
-                  <span
-                    className="absolute -bottom-10 -left-2 font-display font-bold leading-none tracking-[-0.08em] text-[15rem] text-blue transition-transform duration-1000 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-6 group-hover:translate-x-4"
-                  >
-                    {f.initials}
-                  </span>
-                  <span className="absolute right-6 top-6 label text-paper/50">Co-founder 0{i + 1}</span>
-                </div>
-                <div className="p-8 md:p-10 flex-1 flex flex-col">
-                  <h3 className="display-m font-display">{f.name}</h3>
-                  <p className="mt-4 text-paper/70 leading-relaxed">{f.bio}</p>
-                  <div className="mt-auto pt-8 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap gap-2">
-                      {f.skills.map((s) => (
-                        <span key={s} className="rounded-full border border-paper/20 px-3 py-1 text-xs text-paper/70">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                    <a href={f.linkedin} target="_blank" rel="noopener noreferrer" className="u-link label">
-                      LinkedIn ↗
-                    </a>
-                  </div>
-                </div>
-              </article>
-            </Rise>
-          ))}
-        </div>
-        <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-5">
-          {team.map((m) => (
-            <div key={m.name} className="rounded-[20px] border border-fg p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue text-white font-display font-bold">{m.initials}</span>
-              <p className="mt-6 font-semibold leading-tight">{m.name}</p>
-              <p className="mt-1 text-sm text-fg-mute">{m.role}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------ Calculator */
 const fmt = (n: number) =>
   n >= 1e7 ? `₹${(n / 1e7).toFixed(2)}Cr` : n >= 1e5 ? `₹${(n / 1e5).toFixed(1)}L` : `₹${Math.round(n / 1000)}k`;
@@ -329,7 +227,7 @@ export function Calculator() {
     <section id="audit" data-theme="ink" className="py-28 md:py-40">
       <div className="wrap">
         <div className="grid md:grid-cols-12 gap-8 mb-16 items-end">
-          <p className="label text-fg-mute md:col-span-3">(10) Growth calculator</p>
+          <p className="label text-fg-mute md:col-span-3">(08) Growth calculator</p>
           <Reveal as="h2" className="md:col-span-9 display-l font-display">
             What is better efficiency worth to you?
           </Reveal>
@@ -378,7 +276,7 @@ export function Faq() {
     <section id="faq" data-theme="paper" className="py-28 md:py-40">
       <div className="wrap grid lg:grid-cols-12 gap-12">
         <div className="lg:col-span-4">
-          <p className="label text-fg-mute mb-8">(11) FAQ</p>
+          <p className="label text-fg-mute mb-8">(09) FAQ</p>
           <h2 className="display-l font-display">
             Good questions. <span className="serif-i">Straight answers.</span>
           </h2>
@@ -558,7 +456,6 @@ export function Footer() {
             ['Services', 'services'],
             ['Work', 'work'],
             ['Process', 'process'],
-            ['People', 'about'],
             ['FAQ', 'faq'],
           ].map(([l, id]) => (
             <a key={id} href={`/#${id}`} className="block u-link w-fit">

@@ -100,7 +100,7 @@ export function Work() {
     <section id="work" data-theme="paper" className="relative py-28 md:py-40">
       <div className="wrap">
         <div className="grid md:grid-cols-12 gap-8 mb-16 md:mb-24 items-end">
-          <p className="label text-fg-mute md:col-span-3">(04) Selected work</p>
+          <p className="label text-fg-mute md:col-span-3">(04) Case studies</p>
           <Reveal as="h2" className="md:col-span-9 display-xl font-display">
             The work speaks.
           </Reveal>
@@ -150,80 +150,6 @@ export function Work() {
               <CaseCover c={c} className="h-full w-full" />
             </div>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------ Results band */
-export function Results() {
-  const ref = useRef<HTMLElement>(null);
-  const a = useRef<HTMLSpanElement>(null);
-  const b = useRef<HTMLSpanElement>(null);
-
-  useIso(() => {
-    const ctx = gsap.context(() => {
-      const o = { s: 0, r: 0 };
-      const render = () => {
-        if (a.current) a.current.textContent = `₹${o.s.toFixed(1)}L`;
-        if (b.current) b.current.textContent = `₹${Math.round(o.r)}L`;
-      };
-      if (reduced()) {
-        o.s = 1.8;
-        o.r = 31;
-        render();
-        return;
-      }
-      gsap.to(o, {
-        s: 1.8,
-        r: 31,
-        ease: 'power2.out',
-        onUpdate: render,
-        scrollTrigger: { trigger: ref.current, start: 'top 75%', end: 'center 45%', scrub: 1 },
-      });
-      gsap.fromTo('.r-arrow', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 70%', end: 'center 45%', scrub: 1 } });
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section ref={ref} data-theme="blue" className="relative py-28 md:py-40 overflow-hidden">
-      <div className="wrap">
-        <div className="flex flex-wrap justify-between gap-4 label opacity-80">
-          <span>Le Crec · Women’s watches · Meta Ads</span>
-          <span>Launch campaign, no historical data</span>
-        </div>
-        <div className="mt-14 md:mt-20 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10">
-          <div>
-            <p className="label opacity-70 mb-2">Ad spend</p>
-            <span ref={a} className="block font-display font-bold tracking-[-0.06em] leading-[0.85] text-[22vw] lg:text-[13vw] tabular-nums">
-              ₹0.0L
-            </span>
-          </div>
-          <div className="r-arrow origin-left hidden lg:block h-[3px] flex-1 bg-current relative">
-            <span className="absolute -right-1 -top-[9px] h-5 w-5 rotate-45 border-r-[3px] border-t-[3px] border-current" />
-          </div>
-          <div>
-            <p className="label opacity-70 mb-2">Reported revenue</p>
-            <span ref={b} className="block font-display font-bold tracking-[-0.06em] leading-[0.85] text-[22vw] lg:text-[13vw] tabular-nums">
-              ₹0L
-            </span>
-          </div>
-        </div>
-        <div className="mt-14 grid md:grid-cols-12 gap-8 items-end">
-          <p className="md:col-span-7 serif-i text-3xl md:text-5xl leading-[1.05]">
-            “I thought I understood performance marketing. Turns out I’d never seen it done like this.”
-          </p>
-          <div className="md:col-span-4 md:col-start-9">
-            <p className="font-medium">Lakshya Jain, Founder, Le Crec</p>
-            <p className="mt-2 text-sm opacity-70">
-              18X ROAS reported by the founder (≈17.2x on our own calculation). Campaign figures, not audited financials.
-            </p>
-            <Link href="/work/lecrec" data-cursor="Read" className="mt-6 inline-flex items-center gap-2 u-link font-medium">
-              Read the case study <Arrow />
-            </Link>
-          </div>
         </div>
       </div>
     </section>

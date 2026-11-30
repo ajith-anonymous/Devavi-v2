@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import Nav from '@/v2/nav';
 import Hero, { Preloader } from '@/v2/hero';
 import { Manifesto, Logos, Services } from '@/v2/sections-a';
-import { Work, Results, Process } from '@/v2/sections-b';
-import { Principles, Lab, Voices, People, Calculator, Faq, Contact, Footer } from '@/v2/sections-c';
+import { Work, Process } from '@/v2/sections-b';
+import { Lab, Voices, Calculator, Faq, Contact, Footer } from '@/v2/sections-c';
 import { useThemeEngine, ScrollTrigger } from '@/v2/motion';
 import { faqs } from '@/content/site';
 
@@ -63,12 +63,9 @@ export default function Home() {
         <Logos />
         <Services />
         <Work />
-        <Results />
         <Process />
-        <Principles />
         <Lab />
         <Voices />
-        <People />
         <Calculator />
         <Faq />
         <Contact />
