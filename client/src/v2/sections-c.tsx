@@ -52,7 +52,7 @@ export function Lab() {
     <section data-theme="ink" className="py-28 md:py-40">
       <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         <div className="lg:col-span-5">
-          <p className="label text-fg-mute mb-8">(06) AI × Performance</p>
+          <p className="label text-fg-mute mb-8">(05) AI × Performance</p>
           <h2 className="display-l font-display">
             Human judgement.
             <br />
@@ -142,7 +142,7 @@ export function Voices() {
   return (
     <section id="voices" data-theme="paper" className="py-28 md:py-40 overflow-hidden">
       <div className="wrap grid md:grid-cols-12 gap-8 mb-14 md:mb-20 items-end">
-        <p className="label text-fg-mute md:col-span-3">(07) Voices</p>
+        <p className="label text-fg-mute md:col-span-3">(06) Voices</p>
         <Reveal as="h2" className="md:col-span-9 display-xl font-display">
           Trust is earned. Not marketed.
         </Reveal>
@@ -226,7 +226,7 @@ export function Calculator() {
     <section id="audit" data-theme="ink" className="py-28 md:py-40">
       <div className="wrap">
         <div className="grid md:grid-cols-12 gap-8 mb-16 items-end">
-          <p className="label text-fg-mute md:col-span-3">(08) Growth calculator</p>
+          <p className="label text-fg-mute md:col-span-3">(07) Growth calculator</p>
           <Reveal as="h2" className="md:col-span-9 display-l font-display">
             What is better efficiency worth to you?
           </Reveal>
@@ -275,7 +275,7 @@ export function Faq() {
     <section id="faq" data-theme="paper" className="py-28 md:py-40">
       <div className="wrap grid lg:grid-cols-12 gap-12">
         <div className="lg:col-span-4">
-          <p className="label text-fg-mute mb-8">(09) FAQ</p>
+          <p className="label text-fg-mute mb-8">(08) FAQ</p>
           <h2 className="display-l font-display">
             Good questions. <span className="serif-i">Straight answers.</span>
           </h2>
@@ -459,7 +459,6 @@ export function Footer() {
           {[
             ['Services', 'services'],
             ['Work', 'work'],
-            ['Process', 'process'],
             ['FAQ', 'faq'],
           ].map(([l, id]) => (
             <a key={id} href={`/#${id}`} className="block u-link w-fit">

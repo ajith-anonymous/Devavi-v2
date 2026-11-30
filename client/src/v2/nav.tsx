@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 const LINKS = [
   { l: 'Services', id: 'services' },
   { l: 'Work', id: 'work' },
-  { l: 'Process', id: 'process' },
   { l: 'FAQ', id: 'faq' },
 ];
 

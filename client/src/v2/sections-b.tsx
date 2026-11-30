@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { gsap, useIso, reduced, Reveal, Arrow } from './motion';
-import { caseStudies, processSteps, type CaseStudy } from '@/content/site';
+import { gsap, Reveal, Arrow } from './motion';
+import { caseStudies, type CaseStudy } from '@/content/site';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------ Case covers
@@ -74,7 +74,6 @@ export function CaseCover({ c, className, size = 'md' }: { c: CaseStudy; classNa
     </div>
   );
 }
-
 /* ------------------------------------------------------------ Work index */
 export function Work() {
   const preview = useRef<HTMLDivElement>(null);
@@ -150,83 +149,6 @@ export function Work() {
               <CaseCover c={c} className="h-full w-full" />
             </div>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------ Process (stacking cards) */
-const CARD_STYLES = [
-  { bg: '#ECECE7', fg: '#0B0B10' },
-  { bg: '#B9AEFF', fg: '#0B0B10' },
-  { bg: '#4A2BFF', fg: '#F4F3EE' },
-  { bg: '#1B1B24', fg: '#ECECE7' },
-  { bg: '#ECECE7', fg: '#0B0B10' },
-];
-
-export function Process() {
-  const ref = useRef<HTMLElement>(null);
-  useIso(() => {
-    if (reduced()) return;
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>('.p-card');
-      cards.forEach((card, i) => {
-        if (i === cards.length - 1) return;
-        gsap.to(card.querySelector('.p-inner'), {
-          scale: 0.9 + i * 0.015,
-          filter: 'brightness(0.72)',
-          ease: 'none',
-          scrollTrigger: { trigger: cards[i + 1], start: 'top 80%', end: 'top 15%', scrub: true },
-        });
-      });
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section ref={ref} id="process" data-theme="ink" className="relative py-28 md:py-40">
-      <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8 mb-16 md:mb-24 items-end">
-          <p className="label text-fg-mute md:col-span-3">(05) Process</p>
-          <div className="md:col-span-9">
-            <p className="max-w-xl text-lg text-fg-mute">
-              From first click to loyal customer: a clear rhythm from our first conversation to compounding scale.
-            </p>
-          </div>
-        </div>
-
-        <div className="relative">
-          {processSteps.map((p, i) => {
-            const st = CARD_STYLES[i];
-            return (
-              <div key={p.no} className="p-card sticky" style={{ top: `calc(12vh + ${i * 26}px)` }}>
-                <div
-                  className="p-inner mb-8 origin-top rounded-[28px] p-7 md:p-12 lg:p-16 min-h-[62vh] md:min-h-[56vh] flex flex-col"
-                  style={{ background: st.bg, color: st.fg }}
-                >
-                  <div className="flex items-start justify-between label" style={{ opacity: 0.75 }}>
-                    <span>Step {p.no} / 05</span>
-                    <span>{p.meta}</span>
-                  </div>
-                  <div className="mt-auto grid md:grid-cols-12 gap-6 md:gap-10 items-end">
-                    <span className="md:col-span-5 font-display font-bold leading-[0.8] tracking-[-0.06em] text-[30vw] md:text-[16vw] lg:text-[13vw]">
-                      {p.no}
-                    </span>
-                    <div className="md:col-span-7">
-                      <p className="serif-i text-2xl md:text-3xl" style={{ opacity: 0.8 }}>
-                        {p.lead}
-                      </p>
-                      <h3 className="mt-1 display-l font-display">{p.title}</h3>
-                      <p className="mt-5 text-lg leading-relaxed max-w-xl" style={{ opacity: 0.78 }}>
-                        {p.body}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
     </section>
