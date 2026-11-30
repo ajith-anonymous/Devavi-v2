@@ -150,7 +150,6 @@ export function Voices() {
       <div
         ref={track}
         data-cursor="Drag"
-        data-lenis-prevent-wheel
         className="no-scrollbar flex gap-5 overflow-x-auto px-5 sm:px-8 lg:px-12 pb-4 select-none snap-x snap-mandatory md:snap-none"
       >
         {testimonials.map((t, i) => (
