@@ -190,10 +190,7 @@ export function Process() {
         <div className="grid md:grid-cols-12 gap-8 mb-16 md:mb-24 items-end">
           <p className="label text-fg-mute md:col-span-3">(05) Process</p>
           <div className="md:col-span-9">
-            <Reveal as="h2" className="display-xl font-display">
-              Less talk. Better execution.
-            </Reveal>
-            <p className="mt-8 max-w-xl text-lg text-fg-mute">
+            <p className="max-w-xl text-lg text-fg-mute">
               From first click to loyal customer: a clear rhythm from our first conversation to compounding scale.
             </p>
           </div>
