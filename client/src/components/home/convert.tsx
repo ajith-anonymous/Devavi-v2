@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle, Plus, Calculator, Gift, ArrowUpRight, MapPin, Mail } from 'lucide-react';
 import { SiLinkedin } from 'react-icons/si';
 import Container from '@/components/ui/container';
 import { contactFormSchema, type ContactForm } from '@shared/schema';
-import { apiRequest } from '@/lib/queryClient';
+import { openContactEmail } from '@/lib/contact';
 import { BOOK_CALL_URL, EMAIL, LINKEDIN_URL, LOCATION, faqs } from '@/content/site';
 import { MagneticButton, Reveal, SectionHeading } from './primitives';
 import { cn } from '@/lib/utils';
@@ -236,10 +235,10 @@ function ContactFormCard() {
     defaultValues: { name: '', email: '', phone: '', company: '', message: '' },
   });
   const selected = watch('service');
-  const mutation = useMutation({
-    mutationFn: (data: ContactForm) => apiRequest('POST', '/api/contact', data),
-    onSuccess: () => setSubmitted(true),
-  });
+  const onSubmit = (data: ContactForm) => {
+    openContactEmail(data);
+    setSubmitted(true);
+  };
 
   const input =
     'w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 transition focus:outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/20';
@@ -255,8 +254,11 @@ function ContactFormCard() {
         <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-accent/15">
           <CheckCircle className="h-8 w-8 text-accent" />
         </span>
-        <p className="text-2xl font-bold">Thank you!</p>
-        <p className="mt-2 text-muted-foreground">We’ll be in touch within one business day.</p>
+        <p className="text-2xl font-bold">Email draft opened.</p>
+        <p className="mt-2 text-muted-foreground">
+          Send the draft in your email app to complete your request. If it didn’t open, email{' '}
+          <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a>.
+        </p>
       </motion.div>
     );
   }
@@ -264,7 +266,7 @@ function ContactFormCard() {
   return (
     <form
       id="request-callback"
-      onSubmit={handleSubmit((d) => mutation.mutate(d))}
+      onSubmit={handleSubmit(onSubmit)}
       className="rounded-[2rem] border border-border bg-card/80 backdrop-blur p-6 md:p-8 space-y-5"
     >
       <div>
@@ -324,16 +326,12 @@ function ContactFormCard() {
       </div>
       <button
         type="submit"
-        disabled={mutation.isPending}
         className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-accent py-3.5 font-semibold text-accent-foreground transition hover:bg-accent/90 disabled:opacity-60"
       >
         <span className="absolute inset-0 btn-shimmer" />
-        <span className="relative">{mutation.isPending ? 'Sending…' : 'Send & get my free audit'}</span>
+        <span className="relative">Open email draft</span>
         <ArrowUpRight className="relative h-4 w-4 transition-transform group-hover:rotate-45" />
       </button>
-      {mutation.isError && (
-        <p className="text-center text-xs text-red-400">Something went wrong. Please try again or email {EMAIL}</p>
-      )}
     </form>
   );
 }

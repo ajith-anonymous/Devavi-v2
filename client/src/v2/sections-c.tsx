@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { gsap, useIso, reduced, Reveal, Arrow, PillButton, scrollToId } from './motion';
 import {
@@ -15,7 +14,7 @@ import {
   testimonials,
 } from '@/content/site';
 import { contactFormSchema, type ContactForm } from '@shared/schema';
-import { apiRequest } from '@/lib/queryClient';
+import { openContactEmail } from '@/lib/contact';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------ Lab (AI × performance) */
@@ -322,7 +321,10 @@ export function Contact() {
     defaultValues: { name: '', email: '', phone: '', company: '', message: '' },
   });
   const svc = watch('service');
-  const m = useMutation({ mutationFn: (d: ContactForm) => apiRequest('POST', '/api/contact', d), onSuccess: () => setSent(true) });
+  const onSubmit = (data: ContactForm) => {
+    openContactEmail(data);
+    setSent(true);
+  };
 
   const field = 'peer w-full bg-transparent border-b border-white/30 py-4 text-xl text-white placeholder:text-white/40 focus:outline-none focus:border-white transition-colors';
   const err = 'mt-2 text-sm text-[#ffd2c4]';
@@ -365,11 +367,14 @@ export function Contact() {
           <div className="lg:col-span-7 lg:col-start-6">
             {sent ? (
               <div className="rounded-[24px] bg-white/10 p-10 md:p-14">
-                <p className="display-m font-display">Thank you. Message received.</p>
-                <p className="mt-4 text-lg opacity-80">We’ll get back to you within one business day with next steps for your free audit.</p>
+                <p className="display-m font-display">Email draft opened.</p>
+                <p className="mt-4 text-lg opacity-80">
+                  Send the draft in your email app to complete your request. If it didn’t open, email{' '}
+                  <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+                </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit((d) => m.mutate(d))} className="space-y-8" noValidate>
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-8" noValidate>
                 <p className="label opacity-70">Or tell us about your brand: free audit request</p>
                 <div className="grid sm:grid-cols-2 gap-x-8 gap-y-8">
                   <div>
@@ -413,10 +418,9 @@ export function Contact() {
                   {errors.message && <p className={err}>{errors.message.message}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-6">
-                  <PillButton variant="light" cursor="Send">
-                    {m.isPending ? 'Sending…' : 'Send request'} <Arrow />
+                  <PillButton variant="light" cursor="Email">
+                    Open email draft <Arrow />
                   </PillButton>
-                  {m.isError && <p className="text-sm text-[#ffd2c4]">Couldn’t send just now. Please email {EMAIL}.</p>}
                 </div>
               </form>
             )}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, CheckCircle, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -10,8 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import Container from '@/components/ui/container';
 import { Card, CardContent } from '@/components/ui/card';
 import { contactFormSchema, type ContactForm } from '@shared/schema';
-import { apiRequest } from '@/lib/queryClient';
-import { useToast } from '@/hooks/use-toast';
+import { openContactEmail } from '@/lib/contact';
+import { EMAIL } from '@/content/site';
 
 const SERVICE_OPTIONS = [
   'Performance Marketing — Google',
@@ -32,16 +31,13 @@ const benefits = [
   },
   {
     icon: Clock,
-    title: 'Quick response',
-    description: 'We\'ll get back to you within 24 hours, guaranteed',
+    title: 'Direct follow-up',
+    description: 'Your details open in a prefilled email draft for you to send',
   },
 ];
 
 export default function ContactForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-
   const form = useForm<ContactForm>({
     resolver: zodResolver(contactFormSchema),
     defaultValues: {
@@ -55,32 +51,9 @@ export default function ContactForm() {
 
   const selectedService = form.watch('service');
 
-  const contactMutation = useMutation({
-    mutationFn: async (data: ContactForm) => {
-      const response = await apiRequest('POST', '/api/contact', data);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: 'Message sent successfully!',
-        description: data.message,
-      });
-      form.reset();
-      setIsSubmitted(true);
-      queryClient.invalidateQueries({ queryKey: ['/api/contacts'] });
-    },
-    onError: (error) => {
-      toast({
-        title: 'Error sending message',
-        description: 'Something went wrong. Please try again or email us directly.',
-        variant: 'destructive',
-      });
-      console.error('Contact form error:', error);
-    },
-  });
-
   const onSubmit = (data: ContactForm) => {
-    contactMutation.mutate(data);
+    openContactEmail(data);
+    setIsSubmitted(true);
   };
 
   return (
@@ -118,13 +91,14 @@ export default function ContactForm() {
                 <div className="text-center py-8">
                   <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
                   <h3 className="text-xl font-semibold text-foreground mb-2">
-                    Thank you for reaching out!
+                    Email draft opened.
                   </h3>
                   <p className="text-muted-foreground mb-6">
-                    We'll get back to you within 24 hours with next steps.
+                    Send the draft in your email app to complete your request. If it didn’t open, email{' '}
+                    <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a>.
                   </p>
                   <Button onClick={() => setIsSubmitted(false)} variant="outline">
-                    Send another message
+                    Write another email
                   </Button>
                 </div>
               ) : (
@@ -235,9 +209,8 @@ export default function ContactForm() {
                       type="submit"
                       className="w-full"
                       size="lg"
-                      disabled={contactMutation.isPending}
                     >
-                      {contactMutation.isPending ? 'Sending...' : 'Send Message'}
+                      Open email draft
                     </Button>
                   </form>
                 </Form>

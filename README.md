@@ -8,7 +8,7 @@ A professional performance marketing agency website built with React, TypeScript
 - **Performance Optimized**: Lighthouse scores ≥90 for performance, accessibility, and SEO
 - **Mobile-First Design**: Fully responsive with careful attention to mobile experience
 - **SEO Optimized**: Complete meta tags, structured data, and OpenGraph integration
-- **Contact Forms**: Server-side validation with email notifications
+- **Contact Forms**: Validated forms open a prefilled email draft; no email service required
 - **Analytics Ready**: Google Analytics 4 integration with event tracking
 - **Accessibility**: WCAG 2.1 AA compliance with keyboard navigation and screen reader support
 - **Case Studies**: Dynamic case study system with detailed metrics and insights
@@ -30,7 +30,7 @@ A professional performance marketing agency website built with React, TypeScript
 - **Runtime**: Node.js with Express
 - **Database**: In-memory storage (easily replaceable with PostgreSQL)
 - **Validation**: Zod schemas with type safety
-- **Email**: Nodemailer (ready for SMTP configuration)
+- **Email**: Mailto handoff for contact requests; server email integration is not enabled
 
 ## 🏃‍♂️ Quick Start
 
@@ -57,7 +57,7 @@ A professional performance marketing agency website built with React, TypeScript
    ```
    Update the `.env` file with your configuration:
    - `VITE_GA_MEASUREMENT_ID`: Your Google Analytics 4 Measurement ID
-   - `SMTP_*`: Email configuration for contact form
+   - Contact forms open a prefilled email draft in the visitor's email app
 
 4. **Start development server**
    ```bash
@@ -70,3 +70,13 @@ A professional performance marketing agency website built with React, TypeScript
 ```bash
 npm run build
 npm start
+```
+
+### Deploy to Netlify
+
+The repository includes a `netlify.toml` with the static build command, publish directory, Node.js version, and SPA route fallback. Connect the repository to Netlify and deploy with the detected settings:
+
+- Build command: `npm run build:netlify`
+- Publish directory: `dist/public`
+
+The site does not require an Express server or email API on Netlify. Contact forms open a prefilled draft in the visitor's email app; the visitor must send it from that app. Set `VITE_GA_MEASUREMENT_ID` in the Netlify environment settings if Google Analytics is needed.

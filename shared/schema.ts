@@ -41,7 +41,7 @@ export const contactFormSchema = insertContactSchema.extend({
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(7, "Please enter a valid phone number"),
   company: z.string().min(1, "Company name is required"),
-  service: z.enum(SERVICE_OPTIONS, { errorMap: () => ({ message: "Please select a service" }) }),
+  service: z.enum(SERVICE_OPTIONS, { error: "Please select a service" }),
   message: z.string().min(10, "Please tell us a bit more about your business"),
 });
 
