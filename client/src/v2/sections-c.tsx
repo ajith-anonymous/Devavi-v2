@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'wouter';
-import { gsap, useIso, reduced, Reveal, Arrow, PillButton, IstClock, scrollToId } from './motion';
+import { gsap, useIso, reduced, Reveal, Arrow, PillButton, scrollToId } from './motion';
 import {
   BOOK_CALL_URL,
   EMAIL,
@@ -474,9 +474,6 @@ export function Footer() {
         <div className="md:col-span-3 space-y-3">
           <p className="label text-fg-mute mb-4">Studio</p>
           <p>{LOCATION}</p>
-          <p className="mono text-sm text-fg-mute">
-            <IstClock />
-          </p>
           <p className="select-all">{EMAIL}</p>
           <div className="flex gap-5 pt-2">
             <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="u-link">LinkedIn</a>

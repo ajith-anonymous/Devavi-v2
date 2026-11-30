@@ -251,7 +251,6 @@ export default function Hero({ ready }: { ready: boolean }) {
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-blue animate-pulse" /> Performance marketing · Meta & Google
           </span>
-          <span className="hidden md:inline">Est. Gurugram</span>
         </div>
 
         <h1 className="h-title display-xxl font-display">

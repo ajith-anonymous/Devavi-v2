@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { gsap, IstClock, Arrow, scrollToId, useLenis } from './motion';
+import { gsap, Arrow, scrollToId, useLenis } from './motion';
 import { BOOK_CALL_URL, EMAIL, LINKEDIN_URL, INSTAGRAM_URL, caseStudies } from '@/content/site';
 import { cn } from '@/lib/utils';
 
@@ -93,9 +93,6 @@ export default function Nav() {
             ))}
           </nav>
           <div className="flex items-center gap-6">
-            <span className="hidden xl:inline mono text-xs opacity-70">
-              Gurugram <IstClock />
-            </span>
             <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-3 text-[15px]" aria-expanded={open} aria-label="Menu">
               <span className="hidden sm:inline"><Roll>{open ? 'Close' : 'Menu'}</Roll></span>
               <span className="relative flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border border-current/50" style={{ borderColor: 'color-mix(in srgb, currentColor 45%, transparent)' }}>
