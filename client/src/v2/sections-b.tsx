@@ -96,9 +96,9 @@ export function Work() {
   }, [hover]);
 
   return (
-    <section id="work" data-theme="paper" className="relative py-28 md:py-40">
+    <section id="work" data-theme="paper" className="relative py-20 md:py-28">
       <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8 mb-16 md:mb-24 items-end">
+        <div className="grid md:grid-cols-12 gap-8 mb-12 md:mb-16 items-end">
           <p className="label text-fg-mute md:col-span-3">(04) Case studies</p>
           <Reveal as="h2" className="md:col-span-9 display-xl font-display">
             The work speaks.
@@ -131,6 +131,20 @@ export function Work() {
             </li>
           ))}
         </ul>
+
+        <div className="mt-12 md:mt-16 flex justify-center">
+          <Link
+            href="/work"
+            data-cursor="Explore"
+            onMouseEnter={() => setHover(null)}
+            className="group relative inline-flex min-h-[56px] items-center gap-3 overflow-hidden rounded-full border border-fg px-8 py-4 text-[15px] font-medium"
+          >
+            <span className="absolute inset-0 translate-y-full rounded-full bg-blue transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:translate-y-0" />
+            <span className="relative z-10 flex items-center gap-3 transition-colors duration-500 group-hover:text-white">
+              Explore more case studies <Arrow />
+            </span>
+          </Link>
+        </div>
       </div>
 
       {/* hover preview */}

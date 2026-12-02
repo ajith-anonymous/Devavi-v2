@@ -54,9 +54,9 @@ export function scrollToId(id: string) {
 
 /* ------------------------------------------------- Section theme engine */
 export const THEMES = {
-  ink: { bg: '#000000', fg: '#ECECE7' },
-  paper: { bg: '#ECECE7', fg: '#0B0B10' },
-  blue: { bg: '#4A2BFF', fg: '#F4F3EE' },
+  ink: { bg: '#000000', fg: '#ECECE7', inv: 1 },
+  paper: { bg: '#ECECE7', fg: '#0B0B10', inv: 0 },
+  blue: { bg: '#4A2BFF', fg: '#F4F3EE', inv: 1 },
 } as const;
 export type ThemeName = keyof typeof THEMES;
 
@@ -64,7 +64,7 @@ export type ThemeName = keyof typeof THEMES;
 export function useThemeEngine(deps: unknown[] = []) {
   useIso(() => {
     const root = document.documentElement;
-    gsap.set(root, { '--bg': THEMES.ink.bg, '--fg': THEMES.ink.fg });
+    gsap.set(root, { '--bg': THEMES.ink.bg, '--fg': THEMES.ink.fg, '--inv': THEMES.ink.inv });
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('[data-theme]').forEach((el) => {
         const t = THEMES[(el.dataset.theme as ThemeName) || 'ink'];
@@ -73,7 +73,7 @@ export function useThemeEngine(deps: unknown[] = []) {
           start: 'top 55%',
           end: 'bottom 55%',
           onToggle: (self) => {
-            if (self.isActive) gsap.to(root, { '--bg': t.bg, '--fg': t.fg, duration: 0.7, ease: 'power2.out', overwrite: true });
+            if (self.isActive) gsap.to(root, { '--bg': t.bg, '--fg': t.fg, '--inv': t.inv, duration: 0.7, ease: 'power2.out', overwrite: true });
           },
         });
       });

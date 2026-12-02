@@ -36,7 +36,7 @@ export function Manifesto() {
   }, []);
 
   return (
-    <section ref={ref} id="manifesto" data-theme="paper" className="relative py-28 md:py-44">
+    <section ref={ref} id="manifesto" data-theme="paper" className="relative pt-20 pb-12 md:pt-28 md:pb-16">
       <div className="wrap">
         <div className="grid md:grid-cols-12 gap-8">
           <p className="label text-fg-mute md:col-span-3">(01) The problem</p>
@@ -49,7 +49,7 @@ export function Manifesto() {
           </p>
         </div>
 
-        <div className="mt-24 md:mt-36 grid md:grid-cols-12 gap-8">
+        <div className="mt-16 md:mt-24 grid md:grid-cols-12 gap-8">
           <div className="md:col-span-3">
             <p className="label text-fg-mute">What we fix</p>
           </div>
@@ -73,8 +73,8 @@ export function Manifesto() {
 /* ------------------------------------------------------------ Logos */
 export function Logos() {
   return (
-    <section data-theme="paper" className="py-16 md:py-24 overflow-hidden">
-      <div className="wrap mb-10 flex items-end justify-between gap-6">
+    <section data-theme="paper" className="pt-8 pb-12 md:pt-10 md:pb-14 overflow-hidden">
+      <div className="wrap mb-8 flex items-end justify-between gap-6">
         <p className="label text-fg-mute">(02) Good work. Great partnerships.</p>
         <p className="label text-fg-mute hidden sm:block">D2C · Wellness · Fashion · Kids · Beauty</p>
       </div>
@@ -86,8 +86,8 @@ export function Logos() {
                 src={l.src}
                 alt={l.name}
                 loading="lazy"
-                className="h-12 md:h-16 w-auto max-w-[70%] object-contain transition duration-500 hover:scale-110"
-                style={{ filter: 'brightness(0)', opacity: 0.82 }}
+                className="logo-theme h-12 md:h-16 w-auto max-w-[70%] object-contain transition-transform duration-500 hover:scale-110"
+                style={{ opacity: 0.85 }}
               />
             </div>
           ))}
@@ -196,7 +196,7 @@ export function Services() {
 
   return (
     <section ref={ref} id="services" data-theme="ink" className="relative overflow-hidden lg:h-screen">
-      <div className="wrap pt-28 lg:pt-28 lg:absolute lg:inset-x-0 lg:top-0 z-10 flex items-start justify-between">
+      <div className="wrap pt-20 lg:pt-24 lg:absolute lg:inset-x-0 lg:top-0 z-10 flex items-start justify-between pointer-events-none">
         <p className="label text-fg-mute">(03) Services</p>
         <div className="hidden lg:flex items-center gap-3 label text-fg-mute">
           <span className="text-fg">{String(idx + 1).padStart(2, '0')}</span>
@@ -209,14 +209,14 @@ export function Services() {
 
       <div ref={track} className="flex flex-col lg:flex-row lg:h-full lg:items-stretch lg:w-max">
         {/* intro panel */}
-        <div className="wrap lg:w-[46vw] lg:max-w-none shrink-0 flex flex-col justify-end pb-16 lg:pb-24 pt-10">
-          <Reveal as="h2" className="display-xl font-display">
+        <div className="wrap lg:w-[50vw] lg:max-w-none shrink-0 flex flex-col justify-end pb-16 lg:pb-[8vh] pt-10 lg:pt-36">
+          <Reveal as="h2" className="display-xl lg:display-fit font-display">
             The systems behind scalable growth.
           </Reveal>
-          <p className="mt-8 max-w-md text-lg text-fg-mute">
+          <p className="mt-6 lg:mt-[4vh] max-w-md text-lg text-fg-mute">
             Every campaign has a purpose. Every decision has a reason. Six disciplines, one connected growth engine.
           </p>
-          <p className="mt-10 hidden lg:flex items-center gap-3 label text-fg-mute">
+          <p className="mt-8 lg:mt-[4vh] hidden lg:flex items-center gap-3 label text-fg-mute">
             Keep scrolling <Arrow className="rotate-45" />
           </p>
         </div>

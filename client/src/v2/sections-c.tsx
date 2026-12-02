@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'wouter';
@@ -49,7 +49,7 @@ export function Lab() {
   }, []);
 
   return (
-    <section data-theme="ink" className="py-28 md:py-40">
+    <section data-theme="ink" className="py-20 md:py-28">
       <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         <div className="lg:col-span-5">
           <p className="label text-fg-mute mb-8">(05) AI × Performance</p>
@@ -106,83 +106,163 @@ export function Lab() {
   );
 }
 
-/* ------------------------------------------------------------ Voices (drag scroller) */
+/* ------------------------------------------------------------ Voices (spotlight)
+   One quote at a time, set large. The client list doubles as the tabs; a thin line
+   under the active client shows time to the next quote. Hover or focus pauses it. */
+const VOICE_MS = 7000;
+
 export function Voices() {
-  const track = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const quote = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  const t = testimonials[i];
+
   useEffect(() => {
-    const el = track.current!;
-    let down = false;
-    let sx = 0;
-    let sl = 0;
-    const d = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      down = true;
-      sx = e.clientX;
-      sl = el.scrollLeft;
-      el.classList.add('cursor-grabbing');
-    };
-    const m = (e: PointerEvent) => {
-      if (!down) return;
-      el.scrollLeft = sl - (e.clientX - sx);
-    };
-    const u = () => {
-      down = false;
-      el.classList.remove('cursor-grabbing');
-    };
-    el.addEventListener('pointerdown', d);
-    window.addEventListener('pointermove', m);
-    window.addEventListener('pointerup', u);
-    return () => {
-      el.removeEventListener('pointerdown', d);
-      window.removeEventListener('pointermove', m);
-      window.removeEventListener('pointerup', u);
-    };
-  }, []);
+    if (paused || reduced()) return;
+    const id = setTimeout(() => setI((v) => (v + 1) % testimonials.length), VOICE_MS);
+    return () => clearTimeout(id);
+  }, [i, paused]);
+
+  useIso(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (reduced() || !quote.current) return;
+    gsap.fromTo(
+      quote.current.querySelectorAll('.v-in'),
+      { yPercent: 40, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06, overwrite: true },
+    );
+  }, [i]);
+
+  const onKey = (e: RKeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+    const n = (i + d + testimonials.length) % testimonials.length;
+    setI(n);
+    document.getElementById(`voice-tab-${n}`)?.focus();
+  };
 
   return (
-    <section id="voices" data-theme="paper" className="py-28 md:py-40 overflow-hidden">
-      <div className="wrap grid md:grid-cols-12 gap-8 mb-14 md:mb-20 items-end">
-        <p className="label text-fg-mute md:col-span-3">(06) Voices</p>
-        <Reveal as="h2" className="md:col-span-9 display-xl font-display">
-          Trust is earned. Not marketed.
-        </Reveal>
-      </div>
-      <div
-        ref={track}
-        data-cursor="Drag"
-        className="no-scrollbar flex gap-5 overflow-x-auto px-5 sm:px-8 lg:px-12 pb-4 select-none snap-x snap-mandatory md:snap-none"
-      >
-        {testimonials.map((t, i) => (
-          <figure
-            key={t.author}
-            className={cn(
-              'snap-start shrink-0 w-[86vw] sm:w-[60vw] lg:w-[38vw] rounded-[24px] p-8 md:p-10 flex flex-col justify-between min-h-[460px]',
-              i % 3 === 0 ? 'bg-ink text-paper' : i % 3 === 1 ? 'bg-blue text-white' : 'bg-white/60 text-ink border border-ink/10',
-            )}
+    <section id="voices" data-theme="paper" className="py-20 md:py-28">
+      <div className="wrap">
+        <div className="grid md:grid-cols-12 gap-8 mb-12 md:mb-16 items-end">
+          <p className="label text-fg-mute md:col-span-3">(06) Voices</p>
+          <Reveal as="h2" className="md:col-span-9 display-xl font-display">
+            Trust is earned. Not marketed.
+          </Reveal>
+        </div>
+
+        <div
+          className="grid lg:grid-cols-12 gap-10 lg:gap-8 border-t border-fg pt-10 md:pt-14"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={() => setPaused(false)}
+        >
+          {/* client list = tabs */}
+          <div
+            role="tablist"
+            aria-label="Client testimonials"
+            aria-orientation="vertical"
+            onKeyDown={onKey}
+            className="lg:col-span-4 flex lg:flex-col gap-2 lg:gap-0 overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0"
           >
-            <span className="font-display text-7xl leading-none opacity-40">“</span>
-            <blockquote className="serif-i text-[1.7rem] md:text-[2.1rem] leading-[1.12]">{t.quote}</blockquote>
-            <figcaption className="mt-10 flex items-center justify-between gap-4">
-              <div>
-                <p className="font-semibold">{t.author}</p>
-                <p className="label opacity-60 mt-1">
-                  {t.role}, {t.company}
-                </p>
-              </div>
-              {t.logo && (
-                <img
-                  src={t.logo}
-                  alt=""
-                  className="h-8 w-auto max-w-[110px] object-contain"
-                  style={{ filter: i % 3 === 2 ? 'brightness(0)' : 'brightness(0) invert(1)', opacity: 0.85 }}
-                  draggable={false}
-                />
-              )}
-            </figcaption>
-          </figure>
-        ))}
-        <div className="shrink-0 w-4" />
+            {testimonials.map((v, k) => {
+              const on = k === i;
+              return (
+                <button
+                  key={v.author}
+                  id={`voice-tab-${k}`}
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls="voice-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => setI(k)}
+                  className={cn(
+                    'group relative shrink-0 text-left transition-colors duration-500',
+                    'rounded-full border px-5 py-2.5 lg:rounded-none lg:border-0 lg:border-b lg:px-0 lg:py-5',
+                    on ? 'border-fg' : 'border-transparent lg:border-fg',
+                  )}
+                >
+                  <span className="flex items-baseline gap-4">
+                    <span className="hidden lg:inline mono text-xs text-fg-mute w-6">{String(k + 1).padStart(2, '0')}</span>
+                    <span className={cn('text-base lg:text-2xl font-medium tracking-tight transition-opacity duration-500', on ? 'opacity-100' : 'opacity-40 group-hover:opacity-80')}>
+                      {v.company}
+                    </span>
+                  </span>
+                  {/* progress to the next quote */}
+                  <span className="absolute left-0 right-0 -bottom-px hidden lg:block h-[2px] overflow-hidden">
+                    {on && (
+                      <span
+                        key={`${k}-${paused}`}
+                        className="block h-full bg-blue origin-left"
+                        style={{ animation: paused || reduced() ? 'none' : `vprog ${VOICE_MS}ms linear forwards`, transform: paused ? 'scaleX(0)' : undefined }}
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* spotlight */}
+          <div
+            id="voice-panel"
+            role="tabpanel"
+            aria-labelledby={`voice-tab-${i}`}
+            aria-live="polite"
+            ref={quote}
+            className="lg:col-span-8 lg:pl-8 flex flex-col"
+          >
+            <div className="overflow-hidden">
+              <span className="v-in block font-display text-7xl md:text-8xl leading-[0.6] text-blue select-none" aria-hidden>
+                “
+              </span>
+            </div>
+            <div className="overflow-hidden mt-2">
+              <blockquote className="v-in serif-i text-[1.7rem] sm:text-[2.1rem] lg:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-[26ch] lg:max-w-[32ch] min-h-[7.7em] sm:min-h-[6.6em] lg:min-h-[5.5em]">
+                {t.quote}
+              </blockquote>
+            </div>
+            <div className="overflow-hidden mt-8">
+              <figcaption className="v-in flex items-center justify-between gap-6 border-t border-fg pt-6">
+                <div className="flex items-center gap-4">
+                  {t.logo ? (
+                    <img src={t.logo} alt="" className="logo-theme h-9 w-auto max-w-[110px] object-contain" style={{ opacity: 0.85 }} draggable={false} />
+                  ) : (
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue text-white text-sm font-semibold">
+                      {t.company.charAt(0)}
+                    </span>
+                  )}
+                  <div>
+                    <p className="font-semibold">{t.author}</p>
+                    <p className="label text-fg-mute mt-1">
+                      {t.role}, {t.company}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {[-1, 1].map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => setI((v) => (v + d + testimonials.length) % testimonials.length)}
+                      aria-label={d < 0 ? 'Previous testimonial' : 'Next testimonial'}
+                      className="flex h-12 w-12 items-center justify-center rounded-full border border-fg transition-colors duration-300 hover:bg-blue hover:border-blue hover:text-white"
+                    >
+                      <Arrow className={d < 0 ? '-rotate-[135deg]' : 'rotate-45'} />
+                    </button>
+                  ))}
+                </div>
+              </figcaption>
+            </div>
+          </div>
+        </div>
       </div>
+      <style>{`@keyframes vprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
     </section>
   );
 }
@@ -222,7 +302,7 @@ export function Calculator() {
   const max = r.next;
 
   return (
-    <section id="audit" data-theme="ink" className="py-28 md:py-40">
+    <section id="audit" data-theme="ink" className="py-20 md:py-28">
       <div className="wrap">
         <div className="grid md:grid-cols-12 gap-8 mb-16 items-end">
           <p className="label text-fg-mute md:col-span-3">(07) Growth calculator</p>
@@ -271,7 +351,7 @@ export function Calculator() {
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" data-theme="paper" className="py-28 md:py-40">
+    <section id="faq" data-theme="paper" className="py-20 md:py-28">
       <div className="wrap grid lg:grid-cols-12 gap-12">
         <div className="lg:col-span-4">
           <p className="label text-fg-mute mb-8">(08) FAQ</p>
@@ -329,7 +409,7 @@ export function Contact() {
   const err = 'mt-2 text-sm text-[#ffd2c4]';
 
   return (
-    <section id="contact" data-theme="blue" className="py-28 md:py-40">
+    <section id="contact" data-theme="blue" className="py-20 md:py-28">
       <div className="wrap">
         <div className="flex flex-wrap items-center justify-between gap-4 label opacity-80 mb-10">
           <span className="flex items-center gap-2">
@@ -342,7 +422,7 @@ export function Contact() {
           <span className="block serif-i font-normal tracking-[-0.03em]">together.</span>
         </h2>
 
-        <div className="mt-20 grid lg:grid-cols-12 gap-14">
+        <div className="mt-14 md:mt-16 grid lg:grid-cols-12 gap-14">
           <div className="lg:col-span-4 space-y-10">
             <div>
               <p className="label opacity-70 mb-3">Fastest route</p>
@@ -448,8 +528,17 @@ export function Footer() {
   }, []);
 
   return (
-    <footer ref={ref} data-theme="ink" className="relative pt-24 overflow-hidden">
-      <div className="wrap grid gap-12 md:grid-cols-12">
+    <footer ref={ref} data-theme="ink" className="relative pt-16 md:pt-20 overflow-hidden">
+      <div className="f-word flex justify-center overflow-hidden px-2 select-none" aria-hidden>
+        {'devavi'.split('').map((c, i) => (
+          <span key={i} className="f-letter inline-block font-display font-bold leading-[0.78] tracking-[-0.06em] text-[30vw]">
+            {c}
+          </span>
+        ))}
+        <span className="f-letter inline-block font-display font-bold leading-[0.78] text-[30vw] text-blue">.</span>
+      </div>
+
+      <div className="wrap mt-12 md:mt-16 grid gap-12 border-t border-fg pt-12 md:pt-16 pb-14 md:grid-cols-12">
         <div className="md:col-span-5">
           <p className="display-m font-display max-w-sm">Performance marketing, minus the circus.</p>
         </div>
@@ -477,20 +566,7 @@ export function Footer() {
           <p className="label text-fg-mute mb-4">Studio</p>
           <p>{LOCATION}</p>
           <p className="select-all">{EMAIL}</p>
-          <div className="flex gap-5 pt-2">
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="u-link">LinkedIn</a>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="u-link">Instagram</a>
-          </div>
         </div>
-      </div>
-
-      <div className="f-word mt-20 flex justify-center overflow-hidden px-2 select-none" aria-hidden>
-        {'devavi'.split('').map((c, i) => (
-          <span key={i} className="f-letter inline-block font-display font-bold leading-[0.78] tracking-[-0.06em] text-[30vw]">
-            {c}
-          </span>
-        ))}
-        <span className="f-letter inline-block font-display font-bold leading-[0.78] text-[30vw] text-blue">.</span>
       </div>
 
       <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-fg py-6 label text-fg-mute">

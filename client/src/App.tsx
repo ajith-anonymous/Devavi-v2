@@ -11,6 +11,7 @@ import { SmoothScroll, Cursor, scrollToId } from "@/v2/motion";
 
 import Home from "@/pages/home";
 import WorkDetail from "@/pages/work-detail";
+import CaseStudies from "@/pages/case-studies";
 import Privacy from "@/pages/privacy";
 import NotFound from "@/pages/not-found";
 
@@ -49,7 +50,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/services" component={Home} />
-      <Route path="/work" component={Home} />
+      <Route path="/work" component={CaseStudies} />
       <Route path="/work/:slug" component={WorkDetail} />
       <Route path="/about" component={Home} />
       <Route path="/contact" component={Home} />

@@ -147,8 +147,12 @@ function FunnelCanvas() {
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
 
-/* ------------------------------------------------------------------ Preloader */
+/* ------------------------------------------------------------------ Preloader
+   The wordmark fills with blue as the count climbs, the letters fall away, and the
+   blue full stop grows into a circle that opens onto the home page. */
 let preloaderDone = false;
+const SPARK = 'M0 34 L14 31 L26 33 L38 26 L50 28 L62 19 L74 21 L86 11 L100 3';
+
 export function Preloader({ onDone }: { onDone: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLSpanElement>(null);
@@ -161,52 +165,113 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       onDone();
       return;
     }
+    const root = ref.current!;
+    const dot = root.querySelector<HTMLElement>('.pl-dot')!;
     const o = { v: 0 };
-    const tl = gsap.timeline({
-      onComplete: () => {
-        preloaderDone = true;
-        setGone(true);
-      },
-    });
-    tl.to(o, {
-      v: 100,
-      duration: 1.6,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        if (num.current) num.current.textContent = String(Math.round(o.v)).padStart(3, '0');
-      },
-    })
-      .to('.pl-word span', { yPercent: -100, duration: 0.7, ease: 'expo.in', stagger: 0.03 }, '-=0.2')
-      .add(onDone, '-=0.1')
-      .to(ref.current, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=0.15');
-    return () => {
-      tl.kill();
-    };
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          preloaderDone = true;
+          setGone(true);
+        },
+      });
+      const byLetter = (each: number, reverse = false) => (_: number, el: Element) =>
+        (reverse ? 5 - Number((el as HTMLElement).dataset.i) : Number((el as HTMLElement).dataset.i)) * each;
+      tl.from('.pl-letter', { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: byLetter(0.04) })
+        .from('.pl-meta', { autoAlpha: 0, y: 10, duration: 0.6, ease: 'power2.out', stagger: 0.08 }, '<0.2')
+        .to(
+          o,
+          {
+            v: 100,
+            duration: 1.7,
+            ease: 'power2.inOut',
+            onUpdate: () => {
+              const v = o.v;
+              if (num.current) num.current.textContent = String(Math.round(v)).padStart(3, '0');
+              root.style.setProperty('--pl', `${v}%`);
+            },
+          },
+          '<',
+        )
+        .to('.pl-spark', { strokeDashoffset: 0, duration: 1.7, ease: 'power2.inOut' }, '<')
+        // letters drop out, the full stop stays
+        .to('.pl-letter', { yPercent: 110, rotate: 6, duration: 0.6, ease: 'expo.in', stagger: byLetter(0.035, true) }, '+=0.1')
+        .to('.pl-meta', { autoAlpha: 0, duration: 0.35 }, '<')
+        .add(() => {
+          // the dot grows until it covers the viewport
+          const r = dot.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+          root.style.setProperty('--cx', `${cx}px`);
+          root.style.setProperty('--cy', `${cy}px`);
+          gsap.to(dot, { scale: (far * 2.1) / r.width, duration: 0.75, ease: 'expo.in' });
+        })
+        .to({}, { duration: 0.72 })
+        .add(() => {
+          root.style.background = 'transparent';
+          onDone();
+        })
+        // a hole opens from the centre of the blue disc and reveals the hero
+        .fromTo(
+          root,
+          { '--hole': '0px' },
+          { '--hole': `${Math.hypot(innerWidth, innerHeight)}px`, duration: 1.1, ease: 'expo.inOut' },
+        );
+    }, root);
+    return () => ctx.revert();
   }, []);
 
   if (gone) return null;
   return (
-    <div ref={ref} className="fixed inset-0 z-[95] flex flex-col justify-between bg-ink text-paper p-5 sm:p-8 lg:p-12" style={{ clipPath: 'inset(0 0 0% 0)' }}>
-      <div className="flex justify-between label text-paper/60">
-        <span>Devavi Media</span>
-        <span>Gurugram, IN</span>
-      </div>
-      <div className="pl-word overflow-hidden">
-        <p className="flex font-display font-bold tracking-[-0.05em] leading-[0.85] text-[22vw] lg:text-[16vw]">
-          {'devavi'.split('').map((c, i) => (
-            <span key={i} className="inline-block">
-              {c}
+    <div
+      ref={ref}
+      aria-hidden
+      className="pl fixed inset-0 z-[95] overflow-hidden bg-ink text-paper"
+      style={{ ['--pl' as any]: '0%', ['--hole' as any]: '0px' }}
+    >
+      <div className="relative flex h-full flex-col justify-between p-5 sm:p-8 lg:p-12">
+        <div className="flex items-start justify-between gap-6">
+          <p className="pl-meta max-w-[15rem] text-sm sm:text-base leading-snug text-paper/70">
+            Performance marketing, <span className="serif-i text-blue-soft text-lg sm:text-xl">minus the circus.</span>
+          </p>
+          <svg viewBox="0 0 100 38" className="pl-meta h-10 w-28 sm:h-12 sm:w-36 overflow-visible" fill="none">
+            <path d={SPARK} pathLength={1} className="pl-spark" stroke="#B9AEFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ strokeDasharray: 1, strokeDashoffset: 1 }} vectorEffect="non-scaling-stroke" />
+            <circle cx="100" cy="3" r="2.4" fill="#4A2BFF" />
+          </svg>
+        </div>
+
+        <p className="flex items-end font-display font-bold tracking-[-0.05em] leading-[0.85] text-[22vw] lg:text-[16vw]">
+          <span className="relative inline-flex overflow-hidden pb-[0.06em]">
+            {'devavi'.split('').map((c, i) => (
+              <span key={i} data-i={i} className="pl-letter inline-block">
+                {c}
+              </span>
+            ))}
+            <span className="pl-fill absolute inset-0 flex text-blue" aria-hidden>
+              {'devavi'.split('').map((c, i) => (
+                <span key={i} data-i={i} className="pl-letter inline-block">
+                  {c}
+                </span>
+              ))}
             </span>
-          ))}
-          <span className="inline-block text-blue">.</span>
+          </span>
+          <span className="pl-dot ml-[0.02em] mb-[0.12em] inline-block h-[0.17em] w-[0.17em] rounded-full bg-blue will-change-transform" />
         </p>
+
+        <div className="pl-meta flex items-end gap-6">
+          <div className="relative mb-3 h-px flex-1 bg-paper/15">
+            <div className="absolute inset-y-0 left-0 bg-blue" style={{ width: 'var(--pl)' }} />
+          </div>
+          <span ref={num} className="mono text-5xl sm:text-7xl tabular-nums leading-none">
+            000
+          </span>
+        </div>
       </div>
-      <div className="flex items-end justify-between">
-        <span className="label text-paper/60">Loading growth systems</span>
-        <span ref={num} className="mono text-5xl sm:text-7xl tabular-nums">
-          000
-        </span>
-      </div>
+      <style>{`
+        .pl-fill{ clip-path: inset(0 calc(100% - var(--pl)) 0 0); }
+        .pl{ -webkit-mask: radial-gradient(circle at var(--cx,50%) var(--cy,50%), transparent var(--hole), #000 calc(var(--hole) + 1px)); mask: radial-gradient(circle at var(--cx,50%) var(--cy,50%), transparent var(--hole), #000 calc(var(--hole) + 1px)); }
+      `}</style>
     </div>
   );
 }
@@ -238,18 +303,12 @@ export default function Hero({ ready }: { ready: boolean }) {
     <section ref={ref} data-theme="ink" className="relative min-h-[100svh] overflow-hidden pt-28 pb-8 flex flex-col">
       <div className="h-canvas absolute inset-x-0 top-0 h-[78%]">
         <FunnelCanvas />
-        {/* stage labels */}
-        <div className="pointer-events-none absolute inset-0 hidden sm:block label">
-          <span className="absolute left-[4%] top-[14%] text-paper/50">01 · Attention</span>
-          <span className="absolute left-[50%] top-[47%] text-paper/50">02 · Acquisition</span>
-          <span className="absolute right-[4%] top-[26%] text-blue-soft">03 · Revenue ↗</span>
-        </div>
       </div>
 
       <div className="wrap relative z-10 mt-auto">
         <div className="h-fade mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 label text-paper/60">
           <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue animate-pulse" /> Performance marketing · Meta & Google
+            <span className="h-1.5 w-1.5 rounded-full bg-blue animate-pulse" /> Performance marketing
           </span>
         </div>
 
@@ -270,11 +329,7 @@ export default function Hero({ ready }: { ready: boolean }) {
         </h1>
 
         <div className="mt-10 grid gap-8 md:grid-cols-12 md:items-end">
-          <p className="h-fade md:col-span-5 text-lg md:text-xl leading-relaxed text-paper/70 max-w-md">
-            A co-founder-led growth partner for ambitious D2C and consumer brands. We don’t just run ads. We build the
-            system behind them.
-          </p>
-          <div className="h-fade md:col-span-4 md:col-start-7 flex flex-wrap gap-3">
+          <div className="h-fade md:col-span-6 flex flex-wrap gap-3">
             <PillButton href={BOOK_CALL_URL} external>
               Book a strategy call <Arrow />
             </PillButton>
