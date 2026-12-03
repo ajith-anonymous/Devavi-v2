@@ -49,7 +49,7 @@ export function Lab() {
   }, []);
 
   return (
-    <section data-theme="ink" className="py-20 md:py-28">
+    <section data-theme="ink" className="py-14 md:py-28">
       <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         <div className="lg:col-span-5">
           <p className="label text-fg-mute mb-8">(05) AI × Performance</p>
@@ -81,7 +81,7 @@ export function Lab() {
             <span className="label text-paper/50">devavi · growth-ops</span>
             <span className="label text-paper/50">live*</span>
           </div>
-          <div className="p-5 md:p-7 min-h-[340px] mono text-[13px] md:text-sm leading-relaxed">
+          <div className="p-5 md:p-7 min-h-[260px] md:min-h-[340px] mono text-[13px] md:text-sm leading-relaxed">
             {LOG.slice(0, n).map((l, i) => (
               <div key={i} className={cn('flex gap-3 py-1.5', i === n - 1 && 'animate-[logIn_.5s_ease-out]')}>
                 <span className="w-14 shrink-0 text-paper/35">{String(9 + i).padStart(2, '0')}:{String((i * 7) % 60).padStart(2, '0')}</span>
@@ -177,7 +177,7 @@ export function Voices() {
   const t = testimonials[top];
 
   return (
-    <section id="voices" data-theme="paper" className="relative py-20 md:py-28 overflow-hidden">
+    <section id="voices" data-theme="paper" className="relative py-14 md:py-28 overflow-hidden">
       <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
         {/* left: heading, counter, client strip */}
         <div className="lg:col-span-5">
@@ -186,12 +186,12 @@ export function Voices() {
             Trust is earned. Not marketed.
           </Reveal>
 
-          <div className="mt-10 md:mt-14 flex items-end gap-6">
-            <p className="font-display font-bold leading-[0.8] tracking-[-0.06em] text-[5.5rem] md:text-[7.5rem] tabular-nums" aria-hidden>
+          <div className="mt-8 md:mt-14 flex items-end gap-4 md:gap-6">
+            <p className="font-display font-bold leading-[0.8] tracking-[-0.06em] text-[4.5rem] md:text-[7.5rem] tabular-nums" aria-hidden>
               {String(top + 1).padStart(2, '0')}
             </p>
-            <div className="pb-2 flex-1">
-              <p className="label text-fg-mute">of {String(n).padStart(2, '0')} founders &amp; marketers</p>
+            <div className="pb-1 md:pb-2 flex-1 min-w-0">
+              <p className="label text-fg-mute whitespace-nowrap">of {String(n).padStart(2, '0')} <span className="hidden sm:inline">founders &amp; marketers</span><span className="sm:hidden">voices</span></p>
               <div className="mt-3 h-[2px] w-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--fg) 14%, transparent)' }}>
                 <span
                   key={`${top}-${paused}`}
@@ -247,7 +247,7 @@ export function Voices() {
         <div className="lg:col-span-7">
           <div
             ref={deck}
-            className="relative mx-auto h-[500px] sm:h-[470px] md:h-[520px] w-full max-w-[640px] select-none"
+            className="relative mx-auto h-[460px] sm:h-[470px] md:h-[520px] w-full max-w-[640px] select-none"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => !start.current && setPaused(false)}
             onKeyDown={(e) => {
@@ -357,7 +357,7 @@ export function Calculator() {
   const max = r.next;
 
   return (
-    <section id="audit" data-theme="ink" className="py-20 md:py-28">
+    <section id="audit" data-theme="ink" className="py-14 md:py-28">
       <div className="wrap">
         <div className="grid md:grid-cols-12 gap-8 mb-16 items-end">
           <p className="label text-fg-mute md:col-span-3">(07) Growth calculator</p>
@@ -406,7 +406,7 @@ export function Calculator() {
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" data-theme="paper" className="py-20 md:py-28">
+    <section id="faq" data-theme="paper" className="py-14 md:py-28">
       <div className="wrap grid lg:grid-cols-12 gap-12">
         <div className="lg:col-span-4">
           <p className="label text-fg-mute mb-8">(08) FAQ</p>
@@ -419,9 +419,9 @@ export function Faq() {
             const on = open === i;
             return (
               <div key={f.q} className="border-b border-fg">
-                <button onClick={() => setOpen(on ? null : i)} aria-expanded={on} className="group flex w-full items-center gap-6 py-7 text-left">
-                  <span className="mono text-sm text-fg-mute w-8">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="flex-1 text-xl md:text-2xl font-medium tracking-tight">{f.q}</span>
+                <button onClick={() => setOpen(on ? null : i)} aria-expanded={on} className="group flex w-full items-center gap-4 md:gap-6 py-5 md:py-7 text-left">
+                  <span className="mono text-sm text-fg-mute w-6 md:w-8 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="flex-1 text-lg leading-snug md:text-2xl font-medium tracking-tight">{f.q}</span>
                   <span className={cn('relative h-10 w-10 shrink-0 rounded-full border border-fg transition-all duration-500', on && 'bg-blue border-blue text-white rotate-180')}>
                     <span className="absolute left-1/2 top-1/2 h-[1.5px] w-3.5 -translate-x-1/2 -translate-y-1/2 bg-current" />
                     <span className={cn('absolute left-1/2 top-1/2 h-3.5 w-[1.5px] -translate-x-1/2 -translate-y-1/2 bg-current transition-transform duration-500', on && 'scale-y-0')} />
@@ -429,7 +429,7 @@ export function Faq() {
                 </button>
                 <div className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]" style={{ gridTemplateRows: on ? '1fr' : '0fr' }}>
                   <div className="overflow-hidden">
-                    <p className="pb-8 pl-14 pr-16 text-lg text-fg-mute leading-relaxed max-w-3xl">{f.a}</p>
+                    <p className="pb-6 md:pb-8 pl-10 pr-2 md:pl-14 md:pr-16 text-base md:text-lg text-fg-mute leading-relaxed max-w-3xl">{f.a}</p>
                   </div>
                 </div>
               </div>
@@ -464,7 +464,7 @@ export function Contact() {
   const err = 'mt-2 text-sm text-[#ffd2c4]';
 
   return (
-    <section id="contact" data-theme="blue" className="py-16 md:py-24">
+    <section id="contact" data-theme="blue" className="py-14 md:py-24">
       <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-10">
         {/* left: pitch + direct routes */}
         <div className="lg:col-span-5 flex flex-col">

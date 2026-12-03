@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, useIso, reduced, PillButton, Arrow, scrollToId } from './motion';
 import { BOOK_CALL_URL } from '@/content/site';
+import { SIG_W, SIG_H, SIG_DOT, SIG_STROKES } from './signature';
 
 /* ------------------------------------------------------------------ Funnel canvas
    Grey "attention" particles enter scattered from the left, get narrowed through a
@@ -18,7 +19,7 @@ function FunnelCanvas() {
     let running = true;
     const mouse = { x: -9999, y: -9999 };
     const isMobile = window.innerWidth < 768;
-    const N = isMobile ? 650 : 2300;
+    const N = isMobile ? 900 : 2300;
     const THROAT = 0.52;
 
     type P = { t: number; o: number; v: number; s: number; ph: number; dx: number; dy: number };
@@ -66,14 +67,16 @@ function FunnelCanvas() {
     });
     io.observe(canvas);
 
-    const midY = () => H * 0.4;
+    // on phones the canvas spans the whole hero, so the stream runs through the headline
+    const midY = () => H * (isMobile ? 0.8 : 0.4);
+    const SPREAD = isMobile ? 0.34 : 0.4;
     function pos(p: P, time: number) {
       const t = p.t;
       const spread = 0.03 + 0.97 * (1 - smooth(0.04, THROAT, t));
       const rise = t > THROAT ? ((t - THROAT) / (1 - THROAT)) ** 1.7 : 0;
-      const cy = midY() - rise * H * 0.34;
+      const cy = midY() - rise * H * (isMobile ? 0.58 : 0.34);
       const wob = Math.sin(time * 0.0012 + p.ph + t * 9) * (6 + 22 * (1 - smooth(0, THROAT, t)));
-      return { x: t * W * 1.04 - W * 0.02, y: cy + p.o * spread * H * 0.4 + wob };
+      return { x: t * W * 1.04 - W * 0.02, y: cy + p.o * spread * H * SPREAD + wob };
     }
 
     function loop(time: number) {
@@ -148,10 +151,11 @@ function FunnelCanvas() {
 }
 
 /* ------------------------------------------------------------------ Preloader
-   The wordmark fills with blue as the count climbs, the letters fall away, and the
-   blue full stop grows into a circle that opens onto the home page. */
+   The founder's signature is written on screen as the count climbs to 100. The blue
+   dot of the "i" lands last, grows until it covers the viewport, and a hole opens in
+   it onto the home page. */
 let preloaderDone = false;
-const SPARK = 'M0 34 L14 31 L26 33 L38 26 L50 28 L62 19 L74 21 L86 11 L100 3';
+const SIG_TOTAL = SIG_STROKES.reduce((s, [, l]) => s + l, 0);
 
 export function Preloader({ onDone }: { onDone: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -167,6 +171,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     }
     const root = ref.current!;
     const dot = root.querySelector<HTMLElement>('.pl-dot')!;
+    const pens = Array.from(root.querySelectorAll<SVGPathElement>('.pl-pen'));
     const o = { v: 0 };
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -175,28 +180,31 @@ export function Preloader({ onDone }: { onDone: () => void }) {
           setGone(true);
         },
       });
-      const byLetter = (each: number, reverse = false) => (_: number, el: Element) =>
-        (reverse ? 5 - Number((el as HTMLElement).dataset.i) : Number((el as HTMLElement).dataset.i)) * each;
-      tl.from('.pl-letter', { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: byLetter(0.04) })
-        .from('.pl-meta', { autoAlpha: 0, y: 10, duration: 0.6, ease: 'power2.out', stagger: 0.08 }, '<0.2')
+      tl.from('.pl-sig, .pl-num', { autoAlpha: 0, duration: 0.5, ease: 'power2.out' })
         .to(
           o,
           {
             v: 100,
-            duration: 1.7,
-            ease: 'power2.inOut',
+            duration: 2.6,
+            ease: 'power1.inOut',
             onUpdate: () => {
-              const v = o.v;
-              if (num.current) num.current.textContent = String(Math.round(v)).padStart(3, '0');
-              root.style.setProperty('--pl', `${v}%`);
+              if (num.current) num.current.textContent = String(Math.round(o.v)).padStart(3, '0');
+              // the pen moves at a constant speed along the strokes, in order
+              let at = (o.v / 100) * SIG_TOTAL;
+              pens.forEach((p, i) => {
+                const len = SIG_STROKES[i][1];
+                const k = Math.min(1, Math.max(0, at / len));
+                at -= len;
+                p.style.strokeDashoffset = String(1 - k);
+              });
             },
           },
-          '<',
+          '<0.15',
         )
-        .to('.pl-spark', { strokeDashoffset: 0, duration: 1.7, ease: 'power2.inOut' }, '<')
-        // letters drop out, the full stop stays
-        .to('.pl-letter', { yPercent: 110, rotate: 6, duration: 0.6, ease: 'expo.in', stagger: byLetter(0.035, true) }, '+=0.1')
-        .to('.pl-meta', { autoAlpha: 0, duration: 0.35 }, '<')
+        // the dot of the "i" goes down last
+        .fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' }, '+=0.05')
+        .to('.pl-num', { autoAlpha: 0, duration: 0.3 }, '+=0.15')
+        .to('.pl-ink', { autoAlpha: 0, duration: 0.4, ease: 'power2.in' }, '<')
         .add(() => {
           // the dot grows until it covers the viewport
           const r = dot.getBoundingClientRect();
@@ -223,53 +231,49 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   }, []);
 
   if (gone) return null;
+  const [dx, dy, dr] = SIG_DOT;
   return (
-    <div
-      ref={ref}
-      aria-hidden
-      className="pl fixed inset-0 z-[95] overflow-hidden bg-ink text-paper"
-      style={{ ['--pl' as any]: '0%', ['--hole' as any]: '0px' }}
-    >
-      <div className="relative flex h-full flex-col justify-between p-5 sm:p-8 lg:p-12">
-        <div className="flex items-start justify-between gap-6">
-          <p className="pl-meta max-w-[15rem] text-sm sm:text-base leading-snug text-paper/70">
-            Performance marketing, <span className="serif-i text-blue-soft text-lg sm:text-xl">minus the circus.</span>
-          </p>
-          <svg viewBox="0 0 100 38" className="pl-meta h-10 w-28 sm:h-12 sm:w-36 overflow-visible" fill="none">
-            <path d={SPARK} pathLength={1} className="pl-spark" stroke="#B9AEFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ strokeDasharray: 1, strokeDashoffset: 1 }} vectorEffect="non-scaling-stroke" />
-            <circle cx="100" cy="3" r="2.4" fill="#4A2BFF" />
-          </svg>
-        </div>
-
-        <p className="flex items-end font-display font-bold tracking-[-0.05em] leading-[0.85] text-[22vw] lg:text-[16vw]">
-          <span className="relative inline-flex overflow-hidden pb-[0.06em]">
-            {'devavi'.split('').map((c, i) => (
-              <span key={i} data-i={i} className="pl-letter inline-block">
-                {c}
-              </span>
-            ))}
-            <span className="pl-fill absolute inset-0 flex text-blue" aria-hidden>
-              {'devavi'.split('').map((c, i) => (
-                <span key={i} data-i={i} className="pl-letter inline-block">
-                  {c}
-                </span>
+    <div ref={ref} aria-hidden className="pl fixed inset-0 z-[95] overflow-hidden bg-ink text-paper" style={{ ['--hole' as any]: '0px' }}>
+      <div className="flex h-full flex-col items-center justify-center gap-10 sm:gap-14 px-6">
+        <div className="pl-sig relative w-[min(86vw,760px)]">
+        <svg viewBox={`0 0 ${SIG_W} ${SIG_H}`} className="block w-full h-auto overflow-visible">
+          <defs>
+            <mask id="pl-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={SIG_W} height={SIG_H}>
+              {SIG_STROKES.map(([d], i) => (
+                <path
+                  key={i}
+                  d={d}
+                  pathLength={1}
+                  className="pl-pen"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth={46}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ strokeDasharray: '1 1', strokeDashoffset: 1 }}
+                />
               ))}
-            </span>
-          </span>
-          <span className="pl-dot ml-[0.02em] mb-[0.12em] inline-block h-[0.17em] w-[0.17em] rounded-full bg-blue will-change-transform" />
-        </p>
-
-        <div className="pl-meta flex items-end gap-6">
-          <div className="relative mb-3 h-px flex-1 bg-paper/15">
-            <div className="absolute inset-y-0 left-0 bg-blue" style={{ width: 'var(--pl)' }} />
-          </div>
-          <span ref={num} className="mono text-5xl sm:text-7xl tabular-nums leading-none">
-            000
-          </span>
+            </mask>
+          </defs>
+          <image className="pl-ink" href={`${import.meta.env.BASE_URL}devavi-signature-ink.png`} width={SIG_W} height={SIG_H} mask="url(#pl-mask)" />
+        </svg>
+          <span
+            className="pl-dot absolute block rounded-full bg-blue will-change-transform"
+            style={{
+              left: `${(dx / SIG_W) * 100}%`,
+              top: `${(dy / SIG_H) * 100}%`,
+              width: `${((dr * 2.7) / SIG_W) * 100}%`,
+              aspectRatio: '1',
+              translate: '-50% -50%',
+              transform: 'scale(0)',
+            }}
+          />
         </div>
+        <span ref={num} className="pl-num mono text-4xl sm:text-6xl tabular-nums leading-none text-paper/80">
+          000
+        </span>
       </div>
       <style>{`
-        .pl-fill{ clip-path: inset(0 calc(100% - var(--pl)) 0 0); }
         .pl{ -webkit-mask: radial-gradient(circle at var(--cx,50%) var(--cy,50%), transparent var(--hole), #000 calc(var(--hole) + 1px)); mask: radial-gradient(circle at var(--cx,50%) var(--cy,50%), transparent var(--hole), #000 calc(var(--hole) + 1px)); }
       `}</style>
     </div>
@@ -301,18 +305,12 @@ export default function Hero({ ready }: { ready: boolean }) {
 
   return (
     <section ref={ref} data-theme="ink" className="relative min-h-[100svh] overflow-hidden pt-28 pb-8 flex flex-col">
-      <div className="h-canvas absolute inset-x-0 top-0 h-[78%]">
+      <div className="h-canvas absolute inset-x-0 top-0 h-full md:h-[78%]">
         <FunnelCanvas />
       </div>
 
       <div className="wrap relative z-10 mt-auto">
-        <div className="h-fade mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 label text-paper/60">
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-blue animate-pulse" /> Performance marketing
-          </span>
-        </div>
-
-        <h1 className="h-title display-xxl font-display">
+        <h1 className="h-title display-xxl max-md:text-[16vw] font-display">
           <span className="h-line line-mask">
             <span className="block">We turn</span>
           </span>

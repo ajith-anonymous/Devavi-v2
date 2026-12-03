@@ -96,9 +96,9 @@ export function Work() {
   }, [hover]);
 
   return (
-    <section id="work" data-theme="paper" className="relative py-20 md:py-28">
+    <section id="work" data-theme="paper" className="relative py-14 md:py-28">
       <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8 mb-12 md:mb-16 items-end">
+        <div className="grid md:grid-cols-12 gap-8 mb-8 md:mb-16 items-end">
           <p className="label text-fg-mute md:col-span-3">(04) Case studies</p>
           <Reveal as="h2" className="md:col-span-9 display-xl font-display">
             The work speaks.
@@ -111,14 +111,14 @@ export function Work() {
               <Link
                 href={`/work/${c.slug}`}
                 data-cursor="View"
-                className="group grid grid-cols-12 items-center gap-4 border-b border-fg py-7 md:py-10 transition-colors"
+                className="group grid grid-cols-12 items-center gap-4 border-b border-fg py-6 md:py-10 transition-colors"
               >
                 <span className="col-span-2 md:col-span-1 mono text-sm text-fg-mute">{String(i + 1).padStart(2, '0')}</span>
                 <span className="col-span-10 md:col-span-5 display-l font-display transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:translate-x-4">
                   {c.brand}
                   {c.featured && <sup className="ml-2 align-super label text-blue">Featured</sup>}
                 </span>
-                <span className="col-span-12 md:col-span-3 text-fg-mute md:text-lg">{c.headline}</span>
+                <span className="col-span-12 md:col-span-3 -mt-2 md:mt-0 text-[15px] text-fg-mute md:text-lg">{c.headline}</span>
                 <span className="hidden md:block md:col-span-2 label text-fg-mute">{c.channels.join(' + ')}</span>
                 <span className="hidden md:flex md:col-span-1 justify-end">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full border border-fg transition-all duration-500 group-hover:bg-blue group-hover:border-blue group-hover:text-white group-hover:rotate-45">
@@ -126,13 +126,13 @@ export function Work() {
                   </span>
                 </span>
                 {/* mobile cover */}
-                <CaseCover c={c} className="md:hidden col-span-12 mt-3 aspect-[16/10] rounded-2xl" />
+                <CaseCover c={c} className="md:hidden col-span-12 mt-1 aspect-[2/1] rounded-2xl" />
               </Link>
             </li>
           ))}
         </ul>
 
-        <div className="mt-12 md:mt-16 flex justify-center">
+        <div className="mt-10 md:mt-16 flex justify-center">
           <Link
             href="/work"
             data-cursor="Explore"

@@ -36,7 +36,7 @@ export function Manifesto() {
   }, []);
 
   return (
-    <section ref={ref} id="manifesto" data-theme="paper" className="relative pt-20 pb-12 md:pt-28 md:pb-16">
+    <section ref={ref} id="manifesto" data-theme="paper" className="relative pt-16 pb-10 md:pt-28 md:pb-16">
       <div className="wrap">
         <div className="grid md:grid-cols-12 gap-8">
           <p className="label text-fg-mute md:col-span-3">(01) The problem</p>
@@ -49,14 +49,14 @@ export function Manifesto() {
           </p>
         </div>
 
-        <div className="mt-16 md:mt-24 grid md:grid-cols-12 gap-8">
+        <div className="mt-12 md:mt-24 grid md:grid-cols-12 gap-6 md:gap-8">
           <div className="md:col-span-3">
             <p className="label text-fg-mute">What we fix</p>
           </div>
-          <ul className="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 border-t border-fg">
+          <ul className="md:col-span-9 grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-0 border-t border-fg">
             {painPoints.map((p, i) => (
-              <li key={p} className="m-pain relative flex items-center justify-between border-b border-fg py-5 sm:pr-6">
-                <span className="relative text-lg md:text-xl">
+              <li key={p} className="m-pain relative flex items-center justify-between gap-2 border-b border-fg py-4 sm:py-5 sm:pr-6">
+                <span className="relative text-[15px] leading-tight sm:text-lg md:text-xl">
                   {p}
                   <span className="m-strike absolute left-0 right-0 top-1/2 h-[2px] origin-left scale-x-0 bg-blue" />
                 </span>
@@ -81,7 +81,7 @@ export function Logos() {
       <div className="marquee-pause border-y border-fg">
         <div className="marquee" style={{ ['--dur' as any]: '38s' }}>
           {[...clientLogos, ...clientLogos].map((l, i) => (
-            <div key={i} className="flex h-28 md:h-40 w-[48vw] sm:w-[32vw] lg:w-[20vw] shrink-0 items-center justify-center border-r border-fg">
+            <div key={i} className="flex h-24 md:h-40 w-[48vw] sm:w-[32vw] lg:w-[20vw] shrink-0 items-center justify-center border-r border-fg">
               <img
                 src={l.src}
                 alt={l.name}
@@ -196,7 +196,7 @@ export function Services() {
 
   return (
     <section ref={ref} id="services" data-theme="ink" className="relative overflow-hidden lg:h-screen">
-      <div className="wrap pt-20 lg:pt-24 lg:absolute lg:inset-x-0 lg:top-0 z-10 flex items-start justify-between pointer-events-none">
+      <div className="wrap pt-16 lg:pt-24 lg:absolute lg:inset-x-0 lg:top-0 z-10 flex items-start justify-between pointer-events-none">
         <p className="label text-fg-mute">(03) Services</p>
         <div className="hidden lg:flex items-center gap-3 label text-fg-mute">
           <span className="text-fg">{String(idx + 1).padStart(2, '0')}</span>
@@ -209,7 +209,7 @@ export function Services() {
 
       <div ref={track} className="flex flex-col lg:flex-row lg:h-full lg:items-stretch lg:w-max">
         {/* intro panel */}
-        <div className="wrap lg:w-[50vw] lg:max-w-none shrink-0 flex flex-col justify-end pb-16 lg:pb-[8vh] pt-10 lg:pt-36">
+        <div className="wrap lg:w-[50vw] lg:max-w-none shrink-0 flex flex-col justify-end pb-14 lg:pb-[8vh] pt-8 lg:pt-36">
           <Reveal as="h2" className="display-xl lg:display-fit font-display">
             The systems behind scalable growth.
           </Reveal>
@@ -221,33 +221,41 @@ export function Services() {
           </p>
         </div>
 
+        {/* phones and tablets: a swipeable card rail; desktop: panels in the pinned horizontal track */}
+        <p className="wrap lg:hidden -mt-8 mb-5 flex items-center gap-3 label text-fg-mute">
+          Swipe <Arrow /> <span className="ml-auto mono">{String(services.length).padStart(2, '0')} services</span>
+        </p>
+        <div className="svc-rail flex gap-3 overflow-x-auto snap-x snap-mandatory px-5 sm:px-8 pb-16 lg:contents">
         {services.map((s, i) => (
           <article
             key={s.id}
             className={cn(
-              'svc-panel group relative shrink-0 border-t lg:border-t-0 lg:border-l border-fg flex flex-col justify-between',
-              'px-5 sm:px-8 lg:px-12 py-12 lg:pt-44 lg:pb-24 lg:w-[38vw] xl:w-[34vw]',
+              'svc-panel group relative shrink-0 snap-start border lg:border-0 lg:border-l border-fg rounded-[24px] lg:rounded-none flex flex-col justify-between',
+              'w-[84vw] sm:w-[58vw] lg:w-[38vw] xl:w-[34vw] p-6 sm:p-8 lg:px-12 lg:pt-44 lg:pb-24',
               i % 2 === 1 && 'lg:bg-[color:color-mix(in_srgb,var(--fg)_3%,transparent)]',
             )}
           >
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-6">
               <span className="mono text-sm text-blue-soft">{s.no}</span>
-              <span className="label text-fg-mute">{s.tags.join(' / ')}</span>
+              <span className="label text-fg-mute text-right">{s.tags.join(' / ')}</span>
             </div>
-            <div className="svc-glyph my-10 lg:my-0 h-28 lg:h-36 w-full max-w-[280px] text-blue lg:mt-16">
+            <div className="svc-glyph my-6 lg:my-0 h-20 lg:h-36 w-full max-w-[280px] text-blue lg:mt-16">
               <Glyph id={s.id} />
             </div>
             <div>
               <h3 className="display-m font-display">{s.title}</h3>
-              <p className="mt-4 text-lg leading-snug">{s.short}</p>
-              <p className="mt-4 text-fg-mute leading-relaxed max-w-md">{s.body}</p>
+              <p className="mt-3 lg:mt-4 text-lg leading-snug">{s.short}</p>
+              <p className="mt-3 lg:mt-4 text-[15px] lg:text-base text-fg-mute leading-relaxed max-w-md">{s.body}</p>
             </div>
           </article>
         ))}
+        </div>
         <div className="hidden lg:block w-[8vw] shrink-0" />
       </div>
 
       <style>{`
+        .svc-rail{scrollbar-width:none;scroll-padding-inline:1.25rem}
+        .svc-rail::-webkit-scrollbar{display:none}
         .glyph-draw{stroke-dasharray:400;stroke-dashoffset:400;animation:gdraw 3.2s cubic-bezier(.6,0,.2,1) infinite alternate}
         @keyframes gdraw{to{stroke-dashoffset:0}}
         .glyph-type{animation:gtype 2.6s steps(12) infinite}
