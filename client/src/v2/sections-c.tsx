@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'wouter';
@@ -106,160 +106,215 @@ export function Lab() {
   );
 }
 
-/* ------------------------------------------------------------ Voices (spotlight)
-   One quote at a time, set large. The client list doubles as the tabs; a thin line
-   under the active client shows time to the next quote. Hover or focus pauses it. */
-const VOICE_MS = 7000;
+/* ------------------------------------------------------------ Voices (card deck)
+   Testimonials as a fanned deck of brand-coloured cards, like the case covers.
+   The top card flicks off (drag, arrows, keys or autoplay) and returns to the back. */
+const VOICE_MS = 6500;
+const DECK = [
+  { bg: '#0B0B10', fg: '#ECECE7', accent: '#B9AEFF', inv: 1 },
+  { bg: '#4A2BFF', fg: '#F4F3EE', accent: '#0B0B10', inv: 1 },
+  { bg: '#B9AEFF', fg: '#0B0B10', accent: '#4A2BFF', inv: 0 },
+  { bg: '#FFFFFF', fg: '#0B0B10', accent: '#4A2BFF', inv: 0 },
+  { bg: '#2A14C9', fg: '#F4F3EE', accent: '#B9AEFF', inv: 1 },
+  { bg: '#16161E', fg: '#ECECE7', accent: '#4A2BFF', inv: 1 },
+];
 
 export function Voices() {
-  const [i, setI] = useState(0);
+  const n = testimonials.length;
+  const [top, setTop] = useState(0); // index of the testimonial on top
   const [paused, setPaused] = useState(false);
-  const quote = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
-  const t = testimonials[i];
+  const [drag, setDrag] = useState(0);
+  const busy = useRef(false);
+  const deck = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; id: number } | null>(null);
+
+  const go = (dir: 1 | -1, to?: number) => {
+    if (busy.current) return;
+    const next = to ?? (top + dir + n) % n;
+    if (next === top) return;
+    const card = deck.current?.querySelector<HTMLElement>(`[data-v="${top}"]`);
+    if (!card || reduced() || dir === -1) {
+      setDrag(0);
+      setTop(next);
+      return;
+    }
+    busy.current = true;
+    gsap.to(card, {
+      x: (drag < 0 ? -1 : 1) * (card.offsetWidth * 1.15),
+      rotate: drag < 0 ? -14 : 14,
+      duration: 0.5,
+      ease: 'power3.in',
+      onComplete: () => {
+        gsap.set(card, { clearProps: 'x,rotate' });
+        setDrag(0);
+        setTop(next);
+        busy.current = false;
+      },
+    });
+  };
 
   useEffect(() => {
     if (paused || reduced()) return;
-    const id = setTimeout(() => setI((v) => (v + 1) % testimonials.length), VOICE_MS);
+    const id = setTimeout(() => go(1), VOICE_MS);
     return () => clearTimeout(id);
-  }, [i, paused]);
+  });
 
-  useIso(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (reduced() || !quote.current) return;
-    gsap.fromTo(
-      quote.current.querySelectorAll('.v-in'),
-      { yPercent: 40, autoAlpha: 0 },
-      { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06, overwrite: true },
-    );
-  }, [i]);
-
-  const onKey = (e: RKeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
-    const n = (i + d + testimonials.length) % testimonials.length;
-    setI(n);
-    document.getElementById(`voice-tab-${n}`)?.focus();
+  const onDown = (e: RPointerEvent) => {
+    start.current = { x: e.clientX, id: e.pointerId };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setPaused(true);
+  };
+  const onMove = (e: RPointerEvent) => {
+    if (start.current) setDrag(e.clientX - start.current.x);
+  };
+  const onUp = () => {
+    if (!start.current) return;
+    start.current = null;
+    if (Math.abs(drag) > 90) go(1);
+    else setDrag(0);
   };
 
+  const t = testimonials[top];
+
   return (
-    <section id="voices" data-theme="paper" className="py-20 md:py-28">
-      <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8 mb-12 md:mb-16 items-end">
-          <p className="label text-fg-mute md:col-span-3">(06) Voices</p>
-          <Reveal as="h2" className="md:col-span-9 display-xl font-display">
+    <section id="voices" data-theme="paper" className="relative py-20 md:py-28 overflow-hidden">
+      <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        {/* left: heading, counter, client strip */}
+        <div className="lg:col-span-5">
+          <p className="label text-fg-mute mb-8">(06) Voices</p>
+          <Reveal as="h2" className="display-l font-display">
             Trust is earned. Not marketed.
           </Reveal>
+
+          <div className="mt-10 md:mt-14 flex items-end gap-6">
+            <p className="font-display font-bold leading-[0.8] tracking-[-0.06em] text-[5.5rem] md:text-[7.5rem] tabular-nums" aria-hidden>
+              {String(top + 1).padStart(2, '0')}
+            </p>
+            <div className="pb-2 flex-1">
+              <p className="label text-fg-mute">of {String(n).padStart(2, '0')} founders &amp; marketers</p>
+              <div className="mt-3 h-[2px] w-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--fg) 14%, transparent)' }}>
+                <span
+                  key={`${top}-${paused}`}
+                  className="block h-full origin-left bg-blue"
+                  style={{ animation: paused || reduced() ? 'none' : `vprog ${VOICE_MS}ms linear forwards`, transform: paused ? 'scaleX(0)' : undefined }}
+                />
+              </div>
+            </div>
+            <div className="flex gap-2 pb-1">
+              {([-1, 1] as const).map((d) => (
+                <button
+                  key={d}
+                  onClick={() => go(d)}
+                  aria-label={d < 0 ? 'Previous testimonial' : 'Next testimonial'}
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-fg transition-colors duration-300 hover:bg-blue hover:border-blue hover:text-white"
+                >
+                  <Arrow className={d < 0 ? '-rotate-[135deg]' : 'rotate-45'} />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-3 border-t border-l border-fg" role="tablist" aria-label="Choose a client">
+            {testimonials.map((v, k) => (
+              <button
+                key={v.author}
+                role="tab"
+                aria-selected={k === top}
+                aria-label={`${v.company}: ${v.author}`}
+                onClick={() => go(1, k)}
+                className={cn(
+                  'relative flex h-16 md:h-20 items-center justify-center border-r border-b border-fg transition-colors duration-500',
+                  k === top ? 'bg-blue' : 'hover:bg-[color:color-mix(in_srgb,var(--fg)_5%,transparent)]',
+                )}
+              >
+                {v.logo ? (
+                  <img
+                    src={v.logo}
+                    alt=""
+                    draggable={false}
+                    className={cn('h-7 md:h-8 w-auto max-w-[70%] object-contain transition-opacity duration-500', k === top ? 'opacity-100' : 'logo-theme opacity-60')}
+                    style={k === top ? { filter: 'brightness(0) invert(1)' } : undefined}
+                  />
+                ) : (
+                  <span className={cn('text-sm font-medium', k === top ? 'text-white' : 'opacity-60')}>{v.company}</span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div
-          className="grid lg:grid-cols-12 gap-10 lg:gap-8 border-t border-fg pt-10 md:pt-14"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={() => setPaused(false)}
-        >
-          {/* client list = tabs */}
+        {/* right: the deck */}
+        <div className="lg:col-span-7">
           <div
-            role="tablist"
+            ref={deck}
+            className="relative mx-auto h-[500px] sm:h-[470px] md:h-[520px] w-full max-w-[640px] select-none"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => !start.current && setPaused(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') go(1);
+              if (e.key === 'ArrowLeft') go(-1);
+            }}
+            aria-roledescription="carousel"
             aria-label="Client testimonials"
-            aria-orientation="vertical"
-            onKeyDown={onKey}
-            className="lg:col-span-4 flex lg:flex-col gap-2 lg:gap-0 overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0"
           >
             {testimonials.map((v, k) => {
-              const on = k === i;
+              const d = (k - top + n) % n; // depth: 0 = top
+              const c = DECK[k % DECK.length];
+              const isTop = d === 0;
+              const visible = d < 4;
+              const tilt = isTop ? drag / 18 : (d % 2 ? 1 : -1) * (2 + d * 1.6);
               return (
-                <button
+                <figure
                   key={v.author}
-                  id={`voice-tab-${k}`}
-                  role="tab"
-                  aria-selected={on}
-                  aria-controls="voice-panel"
-                  tabIndex={on ? 0 : -1}
-                  onClick={() => setI(k)}
+                  data-v={k}
+                  aria-hidden={!isTop}
+                  onPointerDown={isTop ? onDown : undefined}
+                  onPointerMove={isTop ? onMove : undefined}
+                  onPointerUp={isTop ? onUp : undefined}
+                  onPointerCancel={isTop ? onUp : undefined}
+                  data-cursor={isTop ? 'Drag' : undefined}
                   className={cn(
-                    'group relative shrink-0 text-left transition-colors duration-500',
-                    'rounded-full border px-5 py-2.5 lg:rounded-none lg:border-0 lg:border-b lg:px-0 lg:py-5',
-                    on ? 'border-fg' : 'border-transparent lg:border-fg',
+                    'absolute inset-0 rounded-[28px] p-7 sm:p-9 md:p-11 flex flex-col justify-between shadow-[0_30px_60px_-30px_rgba(11,11,16,.45)]',
+                    isTop ? 'cursor-grab active:cursor-grabbing touch-pan-y' : 'pointer-events-none',
+                    !start.current && 'transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]',
                   )}
+                  style={{
+                    background: c.bg,
+                    color: c.fg,
+                    zIndex: n - d,
+                    opacity: visible ? 1 : 0,
+                    transform: `translate(${isTop ? drag : d * 18}px, ${d * -14}px) rotate(${tilt}deg) scale(${1 - d * 0.045})`,
+                    border: c.bg === '#FFFFFF' ? '1px solid rgba(11,11,16,.08)' : undefined,
+                  }}
                 >
-                  <span className="flex items-baseline gap-4">
-                    <span className="hidden lg:inline mono text-xs text-fg-mute w-6">{String(k + 1).padStart(2, '0')}</span>
-                    <span className={cn('text-base lg:text-2xl font-medium tracking-tight transition-opacity duration-500', on ? 'opacity-100' : 'opacity-40 group-hover:opacity-80')}>
-                      {v.company}
+                  <div className="flex items-start justify-between">
+                    <span className="font-display font-bold text-[5.5rem] leading-[0.7]" style={{ color: c.accent }} aria-hidden>
+                      “
                     </span>
-                  </span>
-                  {/* progress to the next quote */}
-                  <span className="absolute left-0 right-0 -bottom-px hidden lg:block h-[2px] overflow-hidden">
-                    {on && (
-                      <span
-                        key={`${k}-${paused}`}
-                        className="block h-full bg-blue origin-left"
-                        style={{ animation: paused || reduced() ? 'none' : `vprog ${VOICE_MS}ms linear forwards`, transform: paused ? 'scaleX(0)' : undefined }}
-                      />
+                    <span className="label opacity-60">{String(k + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
+                  </div>
+                  <blockquote className="serif-i text-[1.45rem] sm:text-[1.7rem] md:text-[1.95rem] leading-[1.12] tracking-[-0.01em]">
+                    {v.quote}
+                  </blockquote>
+                  <figcaption className="flex items-center justify-between gap-4 border-t pt-5" style={{ borderColor: `color-mix(in srgb, ${c.fg} 18%, transparent)` }}>
+                    <div>
+                      <p className="font-semibold text-lg">{v.author}</p>
+                      <p className="label opacity-60 mt-1">
+                        {v.role}, {v.company}
+                      </p>
+                    </div>
+                    {v.logo && (
+                      <img src={v.logo} alt="" draggable={false} className="h-8 w-auto max-w-[110px] object-contain" style={{ filter: `brightness(0) invert(${c.inv})`, opacity: 0.85 }} />
                     )}
-                  </span>
-                </button>
+                  </figcaption>
+                </figure>
               );
             })}
           </div>
-
-          {/* spotlight */}
-          <div
-            id="voice-panel"
-            role="tabpanel"
-            aria-labelledby={`voice-tab-${i}`}
-            aria-live="polite"
-            ref={quote}
-            className="lg:col-span-8 lg:pl-8 flex flex-col"
-          >
-            <div className="overflow-hidden">
-              <span className="v-in block font-display text-7xl md:text-8xl leading-[0.6] text-blue select-none" aria-hidden>
-                “
-              </span>
-            </div>
-            <div className="overflow-hidden mt-2">
-              <blockquote className="v-in serif-i text-[1.7rem] sm:text-[2.1rem] lg:text-[2.6rem] leading-[1.1] tracking-[-0.01em] max-w-[26ch] lg:max-w-[32ch] min-h-[7.7em] sm:min-h-[6.6em] lg:min-h-[5.5em]">
-                {t.quote}
-              </blockquote>
-            </div>
-            <div className="overflow-hidden mt-8">
-              <figcaption className="v-in flex items-center justify-between gap-6 border-t border-fg pt-6">
-                <div className="flex items-center gap-4">
-                  {t.logo ? (
-                    <img src={t.logo} alt="" className="logo-theme h-9 w-auto max-w-[110px] object-contain" style={{ opacity: 0.85 }} draggable={false} />
-                  ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue text-white text-sm font-semibold">
-                      {t.company.charAt(0)}
-                    </span>
-                  )}
-                  <div>
-                    <p className="font-semibold">{t.author}</p>
-                    <p className="label text-fg-mute mt-1">
-                      {t.role}, {t.company}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  {[-1, 1].map((d) => (
-                    <button
-                      key={d}
-                      onClick={() => setI((v) => (v + d + testimonials.length) % testimonials.length)}
-                      aria-label={d < 0 ? 'Previous testimonial' : 'Next testimonial'}
-                      className="flex h-12 w-12 items-center justify-center rounded-full border border-fg transition-colors duration-300 hover:bg-blue hover:border-blue hover:text-white"
-                    >
-                      <Arrow className={d < 0 ? '-rotate-[135deg]' : 'rotate-45'} />
-                    </button>
-                  ))}
-                </div>
-              </figcaption>
-            </div>
-          </div>
+          <p className="sr-only" aria-live="polite">
+            {t.quote} {t.author}, {t.role}, {t.company}
+          </p>
+          <p className="mt-8 text-center label text-fg-mute hidden md:block">Drag the card or use ← → to flip through</p>
         </div>
       </div>
       <style>{`@keyframes vprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
@@ -405,105 +460,107 @@ export function Contact() {
     setSent(true);
   };
 
-  const field = 'peer w-full bg-transparent border-b border-white/30 py-4 text-xl text-white placeholder:text-white/40 focus:outline-none focus:border-white transition-colors';
+  const field = 'peer w-full bg-transparent border-b border-white/30 py-3 text-lg text-white placeholder:text-white/40 focus:outline-none focus:border-white transition-colors';
   const err = 'mt-2 text-sm text-[#ffd2c4]';
 
   return (
-    <section id="contact" data-theme="blue" className="py-20 md:py-28">
-      <div className="wrap">
-        <div className="flex flex-wrap items-center justify-between gap-4 label opacity-80 mb-10">
-          <span className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#7CFFB2] animate-pulse" /> Taking on new partners
-          </span>
-          <span>{LOCATION}</span>
+    <section id="contact" data-theme="blue" className="py-16 md:py-24">
+      <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-10">
+        {/* left: pitch + direct routes */}
+        <div className="lg:col-span-5 flex flex-col">
+          <div className="flex items-center gap-2 label opacity-80">
+            <span className="h-2 w-2 rounded-full bg-[#7CFFB2] animate-pulse" /> Taking on new partners · {LOCATION}
+          </div>
+          <h2 className="mt-6 font-display font-bold tracking-[-0.055em] leading-[0.86] text-[clamp(3.2rem,8vw,7.5rem)]">
+            <Reveal as="span" className="block">Let’s grow</Reveal>
+            <span className="block serif-i font-normal tracking-[-0.03em]">together.</span>
+          </h2>
+          <p className="mt-6 max-w-sm text-lg opacity-80">
+            Tell us where your ads are today. We’ll come back with a free audit and a clear next step.
+          </p>
+
+          <div className="mt-8 lg:mt-auto lg:pt-10 space-y-6">
+            <PillButton href={BOOK_CALL_URL} external variant="light" cursor="Book">
+              Book a 30-min strategy call <Arrow />
+            </PillButton>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-white/20 pt-6">
+              <div className="space-y-1">
+                <dt className="label opacity-70">Email</dt>
+                <dd className="text-base sm:text-lg select-all">{EMAIL}</dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="label opacity-70">Social</dt>
+                <dd className="flex flex-wrap gap-x-4 gap-y-1 text-base sm:text-lg">
+                  <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="u-link">LinkedIn ↗</a>
+                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="u-link">Instagram ↗</a>
+                </dd>
+              </div>
+            </dl>
+          </div>
         </div>
-        <h2 className="font-display font-bold tracking-[-0.06em] leading-[0.82] text-[19vw] lg:text-[15vw]">
-          <Reveal as="span" className="block">Let’s grow</Reveal>
-          <span className="block serif-i font-normal tracking-[-0.03em]">together.</span>
-        </h2>
 
-        <div className="mt-14 md:mt-16 grid lg:grid-cols-12 gap-14">
-          <div className="lg:col-span-4 space-y-10">
-            <div>
-              <p className="label opacity-70 mb-3">Fastest route</p>
-              <PillButton href={BOOK_CALL_URL} external variant="light" cursor="Book">
-                Book a 30-min strategy call <Arrow />
-              </PillButton>
+        {/* right: audit form */}
+        <div className="lg:col-span-7 rounded-[28px] bg-white/[0.07] ring-1 ring-white/15 p-6 sm:p-8 md:p-10">
+          {sent ? (
+            <div className="flex h-full flex-col justify-center py-10">
+              <p className="display-m font-display">Email draft opened.</p>
+              <p className="mt-4 text-lg opacity-80">
+                Send the draft in your email app to complete your request. If it didn’t open, email{' '}
+                <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+              </p>
             </div>
-            <div className="space-y-2">
-              <p className="label opacity-70">Email</p>
-              <p className="text-2xl select-all">{EMAIL}</p>
-            </div>
-            <div className="space-y-2">
-              <p className="label opacity-70">Social</p>
-              <div className="flex gap-6 text-lg">
-                <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="u-link">LinkedIn ↗</a>
-                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="u-link">Instagram ↗</a>
+          ) : (
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+              <div>
+                <p className="font-display text-2xl md:text-3xl font-semibold tracking-tight">Free audit request</p>
               </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 lg:col-start-6">
-            {sent ? (
-              <div className="rounded-[24px] bg-white/10 p-10 md:p-14">
-                <p className="display-m font-display">Email draft opened.</p>
-                <p className="mt-4 text-lg opacity-80">
-                  Send the draft in your email app to complete your request. If it didn’t open, email{' '}
-                  <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-8" noValidate>
-                <p className="label opacity-70">Or tell us about your brand: free audit request</p>
-                <div className="grid sm:grid-cols-2 gap-x-8 gap-y-8">
-                  <div>
-                    <input id="c-name" {...register('name')} placeholder="Your name" className={field} aria-label="Your name" />
-                    {errors.name && <p className={err}>{errors.name.message}</p>}
-                  </div>
-                  <div>
-                    <input id="c-company" {...register('company')} placeholder="Brand / company" className={field} aria-label="Company" />
-                    {errors.company && <p className={err}>{errors.company.message}</p>}
-                  </div>
-                  <div>
-                    <input id="c-email" type="email" {...register('email')} placeholder="Email" className={field} aria-label="Email" />
-                    {errors.email && <p className={err}>{errors.email.message}</p>}
-                  </div>
-                  <div>
-                    <input id="c-phone" type="tel" {...register('phone')} placeholder="Phone" className={field} aria-label="Phone" />
-                    {errors.phone && <p className={err}>{errors.phone.message}</p>}
-                  </div>
+              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
+                <div>
+                  <input id="c-name" {...register('name')} placeholder="Your name" className={field} aria-label="Your name" />
+                  {errors.name && <p className={err}>{errors.name.message}</p>}
                 </div>
                 <div>
-                  <p className="label opacity-70 mb-4">I’m interested in</p>
-                  <div className="flex flex-wrap gap-3">
-                    {SERVICE_OPTIONS.map((o) => (
-                      <button
-                        type="button"
-                        key={o.value}
-                        onClick={() => setValue('service', o.value, { shouldValidate: true })}
-                        className={cn(
-                          'rounded-full border px-6 py-3 transition-all duration-300',
-                          svc === o.value ? 'bg-white text-blue border-white' : 'border-white/40 hover:border-white',
-                        )}
-                      >
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.service && <p className={err}>{errors.service.message}</p>}
+                  <input id="c-company" {...register('company')} placeholder="Brand / company" className={field} aria-label="Company" />
+                  {errors.company && <p className={err}>{errors.company.message}</p>}
                 </div>
                 <div>
-                  <textarea id="c-msg" {...register('message')} rows={3} placeholder="Where are you with paid ads today, and where do you want to be?" className={cn(field, 'resize-none')} aria-label="Message" />
-                  {errors.message && <p className={err}>{errors.message.message}</p>}
+                  <input id="c-email" type="email" {...register('email')} placeholder="Email" className={field} aria-label="Email" />
+                  {errors.email && <p className={err}>{errors.email.message}</p>}
                 </div>
-                <div className="flex flex-wrap items-center gap-6">
-                  <PillButton variant="light" cursor="Email">
-                    Open email draft <Arrow />
-                  </PillButton>
+                <div>
+                  <input id="c-phone" type="tel" {...register('phone')} placeholder="Phone" className={field} aria-label="Phone" />
+                  {errors.phone && <p className={err}>{errors.phone.message}</p>}
                 </div>
-              </form>
-            )}
-          </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <p className="label opacity-70 mr-1">Interested in</p>
+                {SERVICE_OPTIONS.map((o) => (
+                  <button
+                    type="button"
+                    key={o.value}
+                    onClick={() => setValue('service', o.value, { shouldValidate: true })}
+                    className={cn(
+                      'rounded-full border px-5 py-2.5 text-sm transition-all duration-300',
+                      svc === o.value ? 'bg-white text-blue border-white' : 'border-white/40 hover:border-white',
+                    )}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+                {errors.service && <p className={cn(err, 'w-full')}>{errors.service.message}</p>}
+              </div>
+              <div>
+                <textarea id="c-msg" {...register('message')} rows={2} placeholder="Where are you with paid ads today, and where do you want to be?" className={cn(field, 'resize-none')} aria-label="Message" />
+                {errors.message && <p className={err}>{errors.message.message}</p>}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <p className="text-sm opacity-70 max-w-xs">Opens a ready-to-send email in your mail app.</p>
+                <PillButton variant="light" cursor="Email">
+                  Open email draft <Arrow />
+                </PillButton>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>
@@ -528,7 +585,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer ref={ref} data-theme="ink" className="relative pt-16 md:pt-20 overflow-hidden">
+    <footer ref={ref} data-theme="ink" className="relative pt-10 md:pt-14 overflow-hidden">
       <div className="f-word flex justify-center overflow-hidden px-2 select-none" aria-hidden>
         {'devavi'.split('').map((c, i) => (
           <span key={i} className="f-letter inline-block font-display font-bold leading-[0.78] tracking-[-0.06em] text-[30vw]">
@@ -538,7 +595,7 @@ export function Footer() {
         <span className="f-letter inline-block font-display font-bold leading-[0.78] text-[30vw] text-blue">.</span>
       </div>
 
-      <div className="wrap mt-12 md:mt-16 grid gap-12 border-t border-fg pt-12 md:pt-16 pb-14 md:grid-cols-12">
+      <div className="wrap mt-8 md:mt-10 grid gap-10 border-t border-fg pt-10 md:pt-12 pb-10 md:grid-cols-12">
         <div className="md:col-span-5">
           <p className="display-m font-display max-w-sm">Performance marketing, minus the circus.</p>
         </div>
