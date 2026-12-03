@@ -68,7 +68,10 @@ function FunnelCanvas() {
     io.observe(canvas);
 
     // on phones the canvas spans the whole hero, so the stream runs through the headline
-    const midY = () => H * (isMobile ? 0.8 : 0.4);
+    // phones: the funnel's throat sits on the headline, so the stream runs behind it
+    const title = canvas.closest('section')?.querySelector<HTMLElement>('.h-title');
+    let mobMid = 0.55;
+    const midY = () => H * (isMobile ? mobMid : 0.4);
     const SPREAD = isMobile ? 0.34 : 0.4;
     function pos(p: P, time: number) {
       const t = p.t;
@@ -81,6 +84,11 @@ function FunnelCanvas() {
 
     function loop(time: number) {
       if (!running) return;
+      if (isMobile && title && H) {
+        const t = title.getBoundingClientRect();
+        const c = canvas.getBoundingClientRect();
+        mobMid = (t.top + t.height * 0.55 - c.top) / H;
+      }
       ctx.clearRect(0, 0, W, H);
 
       // funnel guide lines
@@ -304,12 +312,12 @@ export default function Hero({ ready }: { ready: boolean }) {
   }, [ready]);
 
   return (
-    <section ref={ref} data-theme="ink" className="relative min-h-[100svh] overflow-hidden pt-28 pb-8 flex flex-col">
+    <section ref={ref} data-theme="ink" className="relative min-h-[84svh] md:min-h-[100svh] overflow-hidden pt-24 md:pt-28 pb-8 flex flex-col">
       <div className="h-canvas absolute inset-x-0 top-0 h-full md:h-[78%]">
         <FunnelCanvas />
       </div>
 
-      <div className="wrap relative z-10 mt-auto">
+      <div className="wrap relative z-10 my-auto md:mb-0">
         <h1 className="h-title display-xxl max-md:text-[16vw] font-display">
           <span className="h-line line-mask">
             <span className="block">We turn</span>

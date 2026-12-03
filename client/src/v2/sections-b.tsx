@@ -125,8 +125,6 @@ export function Work() {
                     <Arrow />
                   </span>
                 </span>
-                {/* mobile cover */}
-                <CaseCover c={c} className="md:hidden col-span-12 mt-1 aspect-[2/1] rounded-2xl" />
               </Link>
             </li>
           ))}

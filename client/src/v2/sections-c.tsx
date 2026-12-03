@@ -81,7 +81,7 @@ export function Lab() {
             <span className="label text-paper/50">devavi · growth-ops</span>
             <span className="label text-paper/50">live*</span>
           </div>
-          <div className="p-5 md:p-7 min-h-[260px] md:min-h-[340px] mono text-[13px] md:text-sm leading-relaxed">
+          <div className="p-5 md:p-7 min-h-[220px] md:min-h-[340px] mono text-[13px] md:text-sm leading-relaxed">
             {LOG.slice(0, n).map((l, i) => (
               <div key={i} className={cn('flex gap-3 py-1.5', i === n - 1 && 'animate-[logIn_.5s_ease-out]')}>
                 <span className="w-14 shrink-0 text-paper/35">{String(9 + i).padStart(2, '0')}:{String((i * 7) % 60).padStart(2, '0')}</span>
@@ -214,7 +214,7 @@ export function Voices() {
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-3 border-t border-l border-fg" role="tablist" aria-label="Choose a client">
+          <div className="mt-10 hidden sm:grid grid-cols-3 border-t border-l border-fg" role="tablist" aria-label="Choose a client">
             {testimonials.map((v, k) => (
               <button
                 key={v.author}
@@ -359,21 +359,21 @@ export function Calculator() {
   return (
     <section id="audit" data-theme="ink" className="py-14 md:py-28">
       <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8 mb-16 items-end">
+        <div className="grid md:grid-cols-12 gap-6 md:gap-8 mb-8 md:mb-16 items-end">
           <p className="label text-fg-mute md:col-span-3">(07) Growth calculator</p>
           <Reveal as="h2" className="md:col-span-9 display-l font-display">
             What is better efficiency worth to you?
           </Reveal>
         </div>
-        <div className="grid lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-5 space-y-10">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
+          <div className="lg:col-span-5 space-y-7 md:space-y-10">
             <Range id="calc-spend" label="Monthly ad spend" value={spend} min={50000} max={5000000} step={50000} onChange={setSpend} out={fmt(spend)} />
             <Range id="calc-roas" label="Current ROAS" value={roas} min={0.5} max={8} step={0.1} onChange={setRoas} out={`${roas.toFixed(1)}x`} />
             <Range id="calc-lift" label="Efficiency gain" value={lift} min={5} max={100} step={5} onChange={setLift} out={`+${lift}%`} />
             <p className="text-sm text-fg-mute">Illustrative maths only. Your audit gives you real numbers.</p>
           </div>
-          <div className="lg:col-span-6 lg:col-start-7 rounded-[24px] border border-fg p-8 md:p-10 flex flex-col">
-            <div className="grid grid-cols-2 gap-6 items-end h-56">
+          <div className="lg:col-span-6 lg:col-start-7 rounded-[24px] border border-fg p-6 md:p-10 flex flex-col">
+            <div className="hidden sm:grid grid-cols-2 gap-6 items-end h-56">
               {[
                 { k: 'Revenue today', v: r.now, c: 'color-mix(in srgb, var(--fg) 22%, transparent)' },
                 { k: 'With Devavi-grade efficiency', v: r.next, c: '#4A2BFF' },
@@ -385,7 +385,7 @@ export function Calculator() {
                 </div>
               ))}
             </div>
-            <div className="mt-10 border-t border-fg pt-8 flex flex-wrap items-end justify-between gap-6">
+            <div className="sm:mt-10 sm:border-t border-fg sm:pt-8 flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="label text-fg-mute">Extra revenue / month, same budget</p>
                 <p className="font-display font-bold text-6xl md:text-7xl tracking-[-0.05em] text-blue-soft tabular-nums">+{fmt(r.delta)}</p>
@@ -405,11 +405,12 @@ export function Calculator() {
 /* ------------------------------------------------------------ FAQ */
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
+  const [all, setAll] = useState(false);
   return (
     <section id="faq" data-theme="paper" className="py-14 md:py-28">
-      <div className="wrap grid lg:grid-cols-12 gap-12">
+      <div className="wrap grid lg:grid-cols-12 gap-8 lg:gap-12">
         <div className="lg:col-span-4">
-          <p className="label text-fg-mute mb-8">(08) FAQ</p>
+          <p className="label text-fg-mute mb-6 md:mb-8">(08) FAQ</p>
           <h2 className="display-l font-display">
             Good questions. <span className="serif-i">Straight answers.</span>
           </h2>
@@ -418,7 +419,7 @@ export function Faq() {
           {faqs.map((f, i) => {
             const on = open === i;
             return (
-              <div key={f.q} className="border-b border-fg">
+              <div key={f.q} className={cn('border-b border-fg', i >= 5 && !all && 'hidden md:block')}>
                 <button onClick={() => setOpen(on ? null : i)} aria-expanded={on} className="group flex w-full items-center gap-4 md:gap-6 py-5 md:py-7 text-left">
                   <span className="mono text-sm text-fg-mute w-6 md:w-8 shrink-0">{String(i + 1).padStart(2, '0')}</span>
                   <span className="flex-1 text-lg leading-snug md:text-2xl font-medium tracking-tight">{f.q}</span>
@@ -435,6 +436,11 @@ export function Faq() {
               </div>
             );
           })}
+          {!all && faqs.length > 5 && (
+            <button onClick={() => setAll(true)} className="md:hidden mt-6 label u-link">
+              Show all {faqs.length} questions +
+            </button>
+          )}
         </div>
       </div>
     </section>
@@ -514,7 +520,7 @@ export function Contact() {
               <div>
                 <p className="font-display text-2xl md:text-3xl font-semibold tracking-tight">Free audit request</p>
               </div>
-              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
+              <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-2">
                 <div>
                   <input id="c-name" {...register('name')} placeholder="Your name" className={field} aria-label="Your name" />
                   {errors.name && <p className={err}>{errors.name.message}</p>}
@@ -595,12 +601,10 @@ export function Footer() {
         <span className="f-letter inline-block font-display font-bold leading-[0.78] text-[30vw] text-blue">.</span>
       </div>
 
-      <div className="wrap mt-8 md:mt-10 grid gap-10 border-t border-fg pt-10 md:pt-12 pb-10 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <p className="display-m font-display max-w-sm">Performance marketing, minus the circus.</p>
-        </div>
-        <nav className="md:col-span-2 space-y-3" aria-label="Footer">
-          <p className="label text-fg-mute mb-4">Index</p>
+      {/* phones: each group is a single wrapping row; desktop: columns */}
+      <div className="wrap mt-6 md:mt-10 grid gap-6 md:gap-10 border-t border-fg pt-6 md:pt-12 pb-6 md:pb-10 md:grid-cols-12">
+        <nav className="md:col-span-3 flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-3" aria-label="Footer">
+          <p className="label text-fg-mute w-full md:mb-4">Index</p>
           {[
             ['Services', 'services'],
             ['Work', 'work'],
@@ -611,22 +615,22 @@ export function Footer() {
             </a>
           ))}
         </nav>
-        <div className="md:col-span-2 space-y-3">
-          <p className="label text-fg-mute mb-4">Cases</p>
+        <div className="md:col-span-3 flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-3">
+          <p className="label text-fg-mute w-full md:mb-4">Cases</p>
           {caseStudies.map((c) => (
             <Link key={c.slug} href={`/work/${c.slug}`} className="block u-link w-fit">
               {c.brand}
             </Link>
           ))}
         </div>
-        <div className="md:col-span-3 space-y-3">
-          <p className="label text-fg-mute mb-4">Studio</p>
+        <div className="md:col-span-4 md:col-start-9 flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-3">
+          <p className="label text-fg-mute w-full md:mb-4">Studio</p>
           <p>{LOCATION}</p>
           <p className="select-all">{EMAIL}</p>
         </div>
       </div>
 
-      <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-fg py-6 label text-fg-mute">
+      <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-fg py-5 md:py-6 label text-fg-mute">
         <span>© {new Date().getFullYear()} Devavi Media</span>
         <Link href="/legal/privacy" className="u-link">Privacy</Link>
         <button onClick={() => { const l = (window as any).__lenis; l ? l.scrollTo(0, { duration: 2 }) : window.scrollTo({ top: 0 }); }} className="u-link">
