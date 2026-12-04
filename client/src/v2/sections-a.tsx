@@ -30,6 +30,14 @@ export function Manifesto() {
           scrollTrigger: { trigger: el, start: 'top 75%', once: true },
           delay: (i % 3) * 0.08,
         });
+        // phones: labels wrap, so the strike is drawn per line (see .m-line)
+        gsap.to(el.querySelector('.m-line'), {
+          '--s': '100%',
+          duration: 0.6,
+          ease: 'expo.inOut',
+          scrollTrigger: { trigger: el, start: 'top 80%', once: true },
+          delay: (i % 2) * 0.08,
+        });
       });
     }, ref);
     return () => ctx.revert();
@@ -38,9 +46,9 @@ export function Manifesto() {
   return (
     <section ref={ref} id="manifesto" data-theme="paper" className="relative pt-16 pb-10 md:pt-28 md:pb-16">
       <div className="wrap">
-        <div className="grid md:grid-cols-12 gap-8">
+        <div className="grid md:grid-cols-12 gap-5 md:gap-8">
           <p className="label text-fg-mute md:col-span-3">(01) The problem</p>
-          <p className="m-text md:col-span-9 display-m font-display !font-medium !leading-[1.08]">
+          <p className="m-text md:col-span-9 display-m max-sm:!text-[1.4rem] font-display !font-medium !leading-[1.08]">
             {MANIFESTO.split(' ').map((w, i) => (
               <span key={i} className="m-word">
                 {w}{' '}
@@ -49,7 +57,7 @@ export function Manifesto() {
           </p>
         </div>
 
-        <div className="mt-12 md:mt-24 grid md:grid-cols-12 gap-6 md:gap-8">
+        <div className="mt-10 md:mt-24 grid md:grid-cols-12 gap-5 md:gap-8">
           <div className="md:col-span-3">
             <p className="label text-fg-mute">What we fix</p>
           </div>
@@ -57,8 +65,8 @@ export function Manifesto() {
             {painPoints.map((p, i) => (
               <li key={p} className="m-pain relative flex items-center justify-between gap-2 border-b border-fg py-4 sm:py-5 sm:pr-6">
                 <span className="relative text-[15px] leading-tight sm:text-lg md:text-xl">
-                  {p}
-                  <span className="m-strike absolute left-0 right-0 top-1/2 h-[2px] origin-left scale-x-0 bg-blue" />
+                  <span className="m-line">{p}</span>
+                  <span className="m-strike hidden sm:block absolute left-0 right-0 top-1/2 h-[2px] origin-left scale-x-0 bg-blue" />
                 </span>
                 <span className="mono text-xs text-fg-mute">{String(i + 1).padStart(2, '0')}</span>
               </li>

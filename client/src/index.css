@@ -125,3 +125,12 @@ input[type=range].range::-moz-range-thumb { width: 18px; height: 18px; border-ra
   .marquee { animation: none !important; }
   *, *::before, *::after { transition-duration: .001ms !important; }
 }
+
+/* Pain-point strike on phones: a background line per wrapped line, grown via --s */
+@media (max-width: 639px) {
+  .m-line {
+    background: linear-gradient(#4A2BFF, #4A2BFF) 0 58% / var(--s, 0%) 2px no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
