@@ -332,8 +332,14 @@ function MobileFunnel() {
    continuous pen stroke at a time with a short lift between strokes. The blue dot of
    the "i" lands last, grows until it covers the viewport, then fades onto the home page. */
 let preloaderDone = false;
-const PEN_LIFT = 90; // pause between strokes, in the same units as stroke length
-const SIG_TOTAL = SIG_STROKES.reduce((s, [, l]) => s + l, 0) + PEN_LIFT * (SIG_STROKES.length - 1);
+const PEN_LIFT = 70; // pen-up pause between strokes, in stroke-time units
+const SIG_TOTAL = SIG_STROKES.reduce((s, st) => s + st.time, 0) + PEN_LIFT * (SIG_STROKES.length - 1);
+/** Length fraction a stroke has reached at local time fraction u (0..1), from its pace table. */
+const reached = (pace: number[], u: number) => {
+  const x = Math.min(1, Math.max(0, u)) * (pace.length - 1);
+  const i = Math.min(pace.length - 2, Math.floor(x));
+  return pace[i] + (pace[i + 1] - pace[i]) * (x - i);
+};
 
 export function Preloader({ onDone }: { onDone: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -363,17 +369,19 @@ export function Preloader({ onDone }: { onDone: () => void }) {
           o,
           {
             v: 100,
-            duration: 3,
-            ease: 'power1.inOut',
+            duration: 3.2,
+            ease: 'sine.inOut',
             onUpdate: () => {
               if (num.current) num.current.textContent = String(Math.round(o.v)).padStart(3, '0');
-              // the pen travels the strokes in writing order, lifting briefly between them
+              // the pen writes the strokes in order at a hand's pace (slower in tight
+              // curves), lifting briefly between strokes
               let at = (o.v / 100) * SIG_TOTAL;
               pens.forEach((p, i) => {
-                const len = SIG_STROKES[i][1];
-                const k = Math.min(1, Math.max(0, at / len));
-                at -= len + PEN_LIFT;
+                const { time, pace } = SIG_STROKES[i];
+                const k = reached(pace, at / time);
+                at -= time + PEN_LIFT;
                 p.style.strokeDashoffset = String(1 - k);
+                p.style.opacity = k > 0 ? '1' : '0';
               });
             },
           },
@@ -382,7 +390,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         // the dot of the "i" goes down last
         .fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' }, '+=0.05')
         .to('.pl-num', { autoAlpha: 0, duration: 0.3 }, '+=0.15')
-        .to('.pl-ink', { autoAlpha: 0, duration: 0.4, ease: 'power2.in' }, '<')
+        .to('.pl-pens', { autoAlpha: 0, duration: 0.4, ease: 'power2.in' }, '<')
         .add(() => {
           // the dot grows until it covers the viewport
           const r = dot.getBoundingClientRect();
@@ -406,25 +414,12 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       <div className="flex h-full flex-col items-center justify-center gap-10 sm:gap-14 px-6">
         <div className="pl-sig relative w-[min(86vw,760px)]">
         <svg viewBox={`0 0 ${SIG_W} ${SIG_H}`} className="block w-full h-auto overflow-visible">
-          <defs>
-            <mask id="pl-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={SIG_W} height={SIG_H}>
-              {SIG_STROKES.map(([d], i) => (
-                <path
-                  key={i}
-                  d={d}
-                  pathLength={1}
-                  className="pl-pen"
-                  fill="none"
-                  stroke="#fff"
-                  strokeWidth={36}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ strokeDasharray: '1 1', strokeDashoffset: 1 }}
-                />
-              ))}
-            </mask>
-          </defs>
-          <image className="pl-ink" href={`${import.meta.env.BASE_URL}devavi-signature-ink.png`} width={SIG_W} height={SIG_H} mask="url(#pl-mask)" />
+          {/* drawn as a pen line (not revealed from the image), so crossings never show early */}
+          <g className="pl-pens" fill="none" stroke="#ECECE7" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round">
+            {SIG_STROKES.map(({ d }, i) => (
+              <path key={i} d={d} pathLength={1} className="pl-pen" style={{ strokeDasharray: '1 1', strokeDashoffset: 1, opacity: 0 }} />
+            ))}
+          </g>
         </svg>
           <span
             className="pl-dot absolute block rounded-full bg-blue will-change-transform"
