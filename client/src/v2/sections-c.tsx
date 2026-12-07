@@ -181,7 +181,7 @@ export function Voices() {
       <div className="wrap grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
         {/* left: heading, counter, client strip */}
         <div className="lg:col-span-5">
-          <p className="label text-fg-mute mb-8">(06) Voices</p>
+          <p className="label text-fg-mute mb-8">(05) Voices</p>
           <Reveal as="h2" className="display-l font-display">
             Trust is earned. Not marketed.
           </Reveal>
@@ -410,7 +410,7 @@ export function Faq() {
     <section id="faq" data-theme="paper" className="py-14 md:py-28">
       <div className="wrap grid lg:grid-cols-12 gap-8 lg:gap-12">
         <div className="lg:col-span-4">
-          <p className="label text-fg-mute mb-6 md:mb-8">(08) FAQ</p>
+          <p className="label text-fg-mute mb-6 md:mb-8">(06) FAQ</p>
           <h2 className="display-l font-display">
             Good questions. <span className="serif-i">Straight answers.</span>
           </h2>
