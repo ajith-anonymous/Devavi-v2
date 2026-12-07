@@ -601,36 +601,7 @@ export function Footer() {
         <span className="f-letter inline-block font-display font-bold leading-[0.78] text-[30vw] text-blue">.</span>
       </div>
 
-      {/* phones: each group is a single wrapping row; desktop: columns */}
-      <div className="wrap mt-6 md:mt-10 grid gap-6 md:gap-10 border-t border-fg pt-6 md:pt-12 pb-6 md:pb-10 md:grid-cols-12">
-        <nav className="md:col-span-3 flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-3" aria-label="Footer">
-          <p className="label text-fg-mute w-full md:mb-4">Index</p>
-          {[
-            ['Services', 'services'],
-            ['Work', 'work'],
-            ['FAQ', 'faq'],
-          ].map(([l, id]) => (
-            <a key={id} href={`/#${id}`} className="block u-link w-fit">
-              {l}
-            </a>
-          ))}
-        </nav>
-        <div className="md:col-span-3 flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-3">
-          <p className="label text-fg-mute w-full md:mb-4">Cases</p>
-          {caseStudies.map((c) => (
-            <Link key={c.slug} href={`/work/${c.slug}`} className="block u-link w-fit">
-              {c.brand}
-            </Link>
-          ))}
-        </div>
-        <div className="md:col-span-4 md:col-start-9 flex flex-wrap gap-x-5 gap-y-2 md:block md:space-y-3">
-          <p className="label text-fg-mute w-full md:mb-4">Studio</p>
-          <p>{LOCATION}</p>
-          <p className="select-all">{EMAIL}</p>
-        </div>
-      </div>
-
-      <div className="wrap flex flex-wrap items-center justify-between gap-4 border-t border-fg py-5 md:py-6 label text-fg-mute">
+      <div className="wrap mt-8 md:mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-fg py-5 md:py-6 label text-fg-mute">
         <span>© {new Date().getFullYear()} Devavi Media</span>
         <Link href="/legal/privacy" className="u-link">Privacy</Link>
         <button onClick={() => { const l = (window as any).__lenis; l ? l.scrollTo(0, { duration: 2 }) : window.scrollTo({ top: 0 }); }} className="u-link">
