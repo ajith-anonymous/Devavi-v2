@@ -94,8 +94,8 @@ export function Logos() {
                 src={l.src}
                 alt={l.name}
                 loading="lazy"
-                className="logo-theme h-12 md:h-16 w-auto max-w-[70%] object-contain transition-transform duration-500 hover:scale-110"
-                style={{ opacity: 0.85 }}
+                className="w-[86%] aspect-[12/5] rounded-lg md:rounded-xl object-cover transition-transform duration-500 hover:scale-105"
+                style={{ boxShadow: '0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent)' }}
               />
             </div>
           ))}
