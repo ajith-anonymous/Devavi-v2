@@ -87,7 +87,7 @@ export function Logos() {
         <p className="label text-fg-mute hidden sm:block">D2C · Wellness · Fashion · Kids · Beauty</p>
       </div>
       <div className="marquee-pause border-y border-fg">
-        <div className="marquee" style={{ ['--dur' as any]: '38s' }}>
+        <div className="marquee" style={{ ['--dur' as any]: `${Math.round(clientLogos.length * 5.4)}s` }}>
           {[...clientLogos, ...clientLogos].map((l, i) => (
             <div key={i} className="flex h-24 md:h-40 w-[48vw] sm:w-[32vw] lg:w-[20vw] shrink-0 items-center justify-center border-r border-fg">
               <img

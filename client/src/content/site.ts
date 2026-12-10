@@ -6,13 +6,25 @@ export const EMAIL = 'hello@devavimedia.com';
 export const LOCATION = 'Gurugram, India';
 
 export const clientLogos = [
+  { name: 'Le Crec', src: '/client-lecrec.png' },
   { name: 'Goat Life', src: '/client-goatlife.png' },
-  { name: 'Fix My Curls', src: '/client-fixmycurls.png' },
   { name: 'Ekatra', src: '/client-ekatra.png' },
+  { name: 'Aquave', src: '/client-aquave.png' },
   { name: 'A Toddler Thing', src: '/client-toddlerthing.png' },
   { name: 'Suvaa', src: '/client-suvaa.png' },
+  { name: 'Fix My Curls', src: '/client-fixmycurls.png' },
   { name: 'Born Plus', src: '/client-bornplus.png' },
   { name: 'Angel & Rocket', src: '/client-angelrocket.png' },
+  { name: 'Koyozo', src: '/client-koyozo.png' },
+  { name: 'Notice', src: '/client-notice.png' },
+  { name: 'So/Facet', src: '/client-sofacet.png' },
+  { name: 'Amarel', src: '/client-amarel.png' },
+  { name: 'Zamana', src: '/client-zamana.png' },
+  { name: 'Foramour', src: '/client-foramour.png' },
+  { name: 'Anyway', src: '/client-anyway.png' },
+  { name: 'allthings', src: '/client-allthings.png' },
+  { name: 'Almost Stone', src: '/client-almoststone.png' },
+  { name: 'Amraasa', src: '/client-amraasa.png' },
 ];
 
 export const tickerItems = [
