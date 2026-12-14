@@ -90,13 +90,26 @@ export function Logos() {
         <div className="marquee" style={{ ['--dur' as any]: `${Math.round(clientLogos.length * 5.4)}s` }}>
           {[...clientLogos, ...clientLogos].map((l, i) => (
             <div key={i} className="flex h-24 md:h-40 w-[48vw] sm:w-[32vw] lg:w-[20vw] shrink-0 items-center justify-center border-r border-fg">
-              <img
-                src={l.src}
-                alt={l.name}
-                loading="lazy"
-                className="w-[86%] aspect-[12/5] rounded-lg md:rounded-xl object-cover transition-transform duration-500 hover:scale-105"
-                style={{ boxShadow: '0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent)' }}
-              />
+              <span className="relative inline-flex h-12 md:h-16 max-w-[70%] items-center justify-center transition-transform duration-500 hover:scale-110">
+                {/* each logo keeps its brand colours; dark- or light-ink logos swap to a version whose black/white parts suit the section theme */}
+                <img
+                  src={l.src}
+                  alt={l.name}
+                  loading="lazy"
+                  className="h-full w-auto max-w-full object-contain"
+                  style={'ink' in l ? { opacity: l.ink === 'dark' ? 'calc(1 - var(--inv))' : 'var(--inv)' } : undefined}
+                />
+                {'alt' in l && (
+                  <img
+                    src={l.alt}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain"
+                    style={{ opacity: l.ink === 'dark' ? 'var(--inv)' : 'calc(1 - var(--inv))' }}
+                  />
+                )}
+              </span>
             </div>
           ))}
         </div>
