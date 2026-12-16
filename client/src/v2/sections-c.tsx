@@ -482,7 +482,7 @@ export function Contact() {
             <span className="block serif-i font-normal tracking-[-0.03em]">your ad spend add up.</span>
           </h2>
           <p className="mt-6 max-w-sm text-lg opacity-80">
-            Tell us where your ads are today. We’ll come back with a free audit and a clear next step.
+            Tell us where your ads are today. We’ll show you where they could be, with a free audit and a clear next step.
           </p>
 
           <div className="mt-8 lg:mt-auto lg:pt-10 space-y-6">

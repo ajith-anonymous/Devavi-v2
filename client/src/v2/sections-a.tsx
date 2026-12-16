@@ -59,7 +59,7 @@ export function Manifesto() {
 
         <div className="mt-10 md:mt-24 grid md:grid-cols-12 gap-5 md:gap-8">
           <div className="md:col-span-3">
-            <p className="label text-fg-mute">What we fix</p>
+            <p className="label text-fg-mute">Where budgets leak</p>
           </div>
           <ul className="md:col-span-9 grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-0 border-t border-fg">
             {painPoints.map((p, i) => (
@@ -83,7 +83,7 @@ export function Logos() {
   return (
     <section data-theme="paper" className="pt-8 pb-12 md:pt-10 md:pb-14 overflow-hidden">
       <div className="wrap mb-8 flex items-end justify-between gap-6">
-        <p className="label text-fg-mute">(02) Good work. Great partnerships.</p>
+        <p className="label text-fg-mute">(02) The company we keep.</p>
         <p className="label text-fg-mute hidden sm:block">D2C · Wellness · Fashion · Kids · Beauty</p>
       </div>
       <div className="marquee-pause border-y border-fg">
