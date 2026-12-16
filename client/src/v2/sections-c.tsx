@@ -478,8 +478,8 @@ export function Contact() {
             <span className="h-2 w-2 rounded-full bg-[#7CFFB2] animate-pulse" /> Taking on new partners · {LOCATION}
           </div>
           <h2 className="mt-6 font-display font-bold tracking-[-0.055em] leading-[0.86] text-[clamp(3.2rem,8vw,7.5rem)]">
-            <Reveal as="span" className="block">Let’s grow</Reveal>
-            <span className="block serif-i font-normal tracking-[-0.03em]">together.</span>
+            <Reveal as="span" className="block">Let’s make</Reveal>
+            <span className="block serif-i font-normal tracking-[-0.03em]">your ad spend add up.</span>
           </h2>
           <p className="mt-6 max-w-sm text-lg opacity-80">
             Tell us where your ads are today. We’ll come back with a free audit and a clear next step.
@@ -602,7 +602,7 @@ export function Footer() {
       </div>
 
       <div className="wrap mt-8 md:mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-fg py-5 md:py-6 label text-fg-mute">
-        <span>© {new Date().getFullYear()} Devavi Media</span>
+        <span>© {new Date().getFullYear()} Devavi Media · Performance marketing agency · Gurugram (Gurgaon), India</span>
         <Link href="/legal/privacy" className="u-link">Privacy</Link>
         <button onClick={() => { const l = (window as any).__lenis; l ? l.scrollTo(0, { duration: 2 }) : window.scrollTo({ top: 0 }); }} className="u-link">
           Back to top ↑

@@ -94,7 +94,7 @@ export function Logos() {
                 {/* each logo keeps its brand colours; dark- or light-ink logos swap to a version whose black/white parts suit the section theme */}
                 <img
                   src={l.src}
-                  alt={l.name}
+                  alt={`${l.name}, Devavi Media client`}
                   loading="lazy"
                   className="h-full w-auto max-w-full object-contain"
                   style={'ink' in l ? { opacity: l.ink === 'dark' ? 'calc(1 - var(--inv))' : 'var(--inv)' } : undefined}
@@ -235,7 +235,7 @@ export function Services() {
             The systems behind scalable growth.
           </Reveal>
           <p className="mt-6 lg:mt-[4vh] max-w-md text-lg text-fg-mute">
-            Every campaign has a purpose. Every decision has a reason. Six disciplines, one connected growth engine.
+            Meta Ads, Google Ads, strategy, creative and tracking, run as one system. Every campaign has a purpose. Every decision has a reason.
           </p>
           <p className="mt-8 lg:mt-[4vh] hidden lg:flex items-center gap-3 label text-fg-mute">
             Keep scrolling <Arrow className="rotate-45" />

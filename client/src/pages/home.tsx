@@ -8,7 +8,7 @@ import { useThemeEngine, ScrollTrigger } from '@/v2/motion';
 import { faqs } from '@/content/site';
 
 const DESCRIPTION =
-  'Devavi Media is a co-founder-led performance marketing agency in Gurugram. Meta & Google Ads, creative strategy and analytics that turn attention into revenue for D2C and consumer brands.';
+  'Co-founder-led performance marketing agency in Gurugram. Meta and Google Ads for D2C brands, with clear strategy, creative testing and tracking you can trust.';
 
 export default function Home() {
   const [ready, setReady] = useState(false);
@@ -19,7 +19,7 @@ export default function Home() {
   }, [ready]);
 
   useEffect(() => {
-    document.title = 'Devavi Media | Performance Marketing & Growth Partners';
+    document.title = 'Devavi Media | Performance Marketing Agency for D2C Brands';
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) {
       meta = document.createElement('meta');

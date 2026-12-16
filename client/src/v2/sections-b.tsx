@@ -150,7 +150,7 @@ export function Work() {
           >
             <span className="absolute inset-0 translate-y-full rounded-full bg-blue transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:translate-y-0" />
             <span className="relative z-10 flex items-center gap-3 transition-colors duration-500 group-hover:text-white">
-              Explore more case studies <Arrow />
+              See all case studies <Arrow />
             </span>
           </Link>
         </div>

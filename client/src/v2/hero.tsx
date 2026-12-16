@@ -491,8 +491,11 @@ export default function Hero({ ready }: { ready: boolean }) {
 
         <div className="mt-10 grid gap-8 md:grid-cols-12 md:items-end">
           <div className="h-fade md:col-span-6 flex flex-wrap gap-3">
+            <p className="w-full max-w-lg mb-3 text-base md:text-lg text-paper/75">
+              Co-founder-led Meta and Google Ads for D2C and consumer brands. Strategy, creative and tracking in one system, so every rupee has a job.
+            </p>
             <PillButton href={BOOK_CALL_URL} external>
-              Book a strategy call <Arrow />
+              Book a 30-min strategy call <Arrow />
             </PillButton>
           </div>
           <button

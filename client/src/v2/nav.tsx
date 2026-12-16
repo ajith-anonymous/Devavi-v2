@@ -138,7 +138,7 @@ export default function Nav() {
               </div>
             </div>
             <a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer" className="mf inline-flex w-fit items-center gap-3 rounded-full bg-white px-7 py-4 font-medium text-blue">
-              Book a strategy call <Arrow />
+              Book a 30-min strategy call <Arrow />
             </a>
           </div>
         </div>

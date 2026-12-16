@@ -15,7 +15,7 @@ export default function WorkDetail() {
 
   useEffect(() => {
     if (!c) return;
-    document.title = `${c.brand} Case Study | Devavi Media`;
+    document.title = `${c.brand}: ${c.headline.replace(/\.$/, "")} | Devavi Media`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', c.summary);
     const l = (window as any).__lenis;
     l ? l.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
