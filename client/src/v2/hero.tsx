@@ -328,8 +328,8 @@ function MobileFunnel() {
 }
 
 /* ------------------------------------------------------------------ Preloader
-   The founder's signature is written on screen as the count climbs to 100, one
-   continuous pen stroke at a time with a short lift between strokes. The blue dot of
+   The founder's signature is written on screen as the count climbs to 100, in one
+   continuous pen stroke from the D through the underline. The blue dot of
    the "i" lands last, grows until it covers the viewport, then fades onto the home page. */
 let preloaderDone = false;
 const PEN_LIFT = 70; // pen-up pause between strokes, in stroke-time units
@@ -373,8 +373,8 @@ export function Preloader({ onDone }: { onDone: () => void }) {
             ease: 'sine.inOut',
             onUpdate: () => {
               if (num.current) num.current.textContent = String(Math.round(o.v)).padStart(3, '0');
-              // the pen writes the strokes in order at a hand's pace (slower in tight
-              // curves), lifting briefly between strokes
+              // the pen writes the signature in one go at a hand's pace (slower in tight
+              // curves), never lifting
               let at = (o.v / 100) * SIG_TOTAL;
               pens.forEach((p, i) => {
                 const { time, pace } = SIG_STROKES[i];
