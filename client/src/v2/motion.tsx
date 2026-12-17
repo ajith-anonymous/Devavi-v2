@@ -69,7 +69,9 @@ export function useThemeEngine(deps: unknown[] = []) {
       gsap.utils.toArray<HTMLElement>('[data-theme]').forEach((el) => {
         const t = THEMES[(el.dataset.theme as ThemeName) || 'ink'];
         ScrollTrigger.create({
-          trigger: el,
+          // a pinned section (Services) scrolls for longer than its own height, so measure
+          // the spacer GSAP wraps it in; otherwise scrolling back up leaves the wrong colours
+          trigger: el.closest<HTMLElement>('.pin-spacer') || el,
           start: 'top 55%',
           end: 'bottom 55%',
           onToggle: (self) => {
