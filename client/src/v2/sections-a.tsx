@@ -23,14 +23,7 @@ export function Manifesto() {
         },
       );
       gsap.utils.toArray<HTMLElement>('.m-pain').forEach((el, i) => {
-        gsap.to(el.querySelector('.m-strike'), {
-          scaleX: 1,
-          duration: 0.6,
-          ease: 'expo.inOut',
-          scrollTrigger: { trigger: el, start: 'top 75%', once: true },
-          delay: (i % 3) * 0.08,
-        });
-        // phones: labels wrap, so the strike is drawn per line (see .m-line)
+        // labels can wrap, so the strike is drawn through each line (see .m-line)
         gsap.to(el.querySelector('.m-line'), {
           '--s': '100%',
           duration: 0.6,
@@ -66,7 +59,6 @@ export function Manifesto() {
               <li key={p} className="m-pain relative flex items-center justify-between gap-2 border-b border-fg py-4 sm:py-5 sm:pr-6">
                 <span className="relative text-[15px] leading-tight sm:text-lg md:text-xl">
                   <span className="m-line">{p}</span>
-                  <span className="m-strike hidden sm:block absolute left-0 right-0 top-1/2 h-[2px] origin-left scale-x-0 bg-blue" />
                 </span>
                 <span className="mono text-xs text-fg-mute">{String(i + 1).padStart(2, '0')}</span>
               </li>
