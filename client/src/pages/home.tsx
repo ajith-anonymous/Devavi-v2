@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import Nav from '@/v2/nav';
 import Hero, { Preloader } from '@/v2/hero';
 import { Manifesto, Logos, Services } from '@/v2/sections-a';
@@ -10,9 +10,44 @@ import { faqs } from '@/content/site';
 const DESCRIPTION =
   'Co-founder-led performance marketing agency in Gurugram. Meta and Google Ads for D2C brands, with clear strategy, creative testing and tracking you can trust.';
 
+// Where the visitor was on the home page when they left it, and whether they came back with the
+// browser's back button, so a case study opened from (04) returns them to (04), not the top.
+let homeY: number | null = null;
+let backNav = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => { backNav = true; });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+}
+
 export default function Home() {
   const [ready, setReady] = useState(false);
   useThemeEngine();
+
+  useLayoutEffect(() => {
+    const save = () => { homeY = window.scrollY; };
+    document.addEventListener('click', save, true);
+    return () => document.removeEventListener('click', save, true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const y = backNav ? homeY : null;
+    backNav = false;
+    if (y == null || y < 2) return;
+    // The page is still growing (pinned sections, images) right after it mounts, so keep
+    // re-applying the position until it holds.
+    let tries = 0;
+    let t: ReturnType<typeof setTimeout>;
+    const go = () => {
+      ScrollTrigger.refresh();
+      const l = (window as any).__lenis;
+      l ? l.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y);
+      ScrollTrigger.update();
+      if (Math.abs(window.scrollY - y) > 2 && ++tries < 25) t = setTimeout(go, 80);
+    };
+    t = setTimeout(go, 60);
+    return () => clearTimeout(t);
+  }, [ready]);
 
   useEffect(() => {
     if (ready) ScrollTrigger.refresh();

@@ -1,5 +1,5 @@
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
+import { useHashLocation } from "wouter/use-hash-location";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -15,8 +15,9 @@ import CaseStudies from "@/pages/case-studies";
 import Privacy from "@/pages/privacy";
 import NotFound from "@/pages/not-found";
 
-// Preview builds (VITE_PREVIEW=1) keep routing in memory so the site runs inside a sandboxed frame.
-const previewLocation = import.meta.env.VITE_PREVIEW === "1" ? memoryLocation({ path: "/" }) : null;
+// Preview builds (VITE_PREVIEW=1) route on the URL hash so the site runs inside a sandboxed frame
+// and the browser's back button still moves between pages instead of leaving the site.
+const previewHook = import.meta.env.VITE_PREVIEW === "1" ? useHashLocation : null;
 
 /** Turns "/#section" links into smooth in-app scrolls instead of full page reloads. */
 function useSectionLinks() {
@@ -27,7 +28,7 @@ function useSectionLinks() {
       const a = (e.target as HTMLElement).closest("a");
       const href = a?.getAttribute("href");
       if (!href || a?.target === "_blank") return;
-      const m = href.match(/^\/?#([\w-]+)$/);
+      const m = href.match(/^(?:#\/|\/)?#([\w-]+)$/);
       if (!m) return;
       e.preventDefault();
       const scroll = () => scrollToId(m[1]);
@@ -76,7 +77,7 @@ function App() {
       <TooltipProvider>
         <SmoothScroll>
         <Cursor />
-        <WouterRouter {...(previewLocation ? { hook: previewLocation.hook } : {})}>
+        <WouterRouter {...(previewHook ? { hook: previewHook } : {})}>
           <Router />
         </WouterRouter>
         </SmoothScroll>
