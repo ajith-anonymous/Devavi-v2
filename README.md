@@ -42,8 +42,8 @@ A professional performance marketing agency website built with React, TypeScript
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd devavi-media-website
+   git clone https://github.com/ajith-anonymous/Devavi-v2.git
+   cd Devavi-v2
    ```
 
 2. **Install dependencies**
@@ -63,7 +63,11 @@ A professional performance marketing agency website built with React, TypeScript
    ```bash
    npm run dev
    ```
-   Open http://localhost:5000 in your browser
+   Open http://localhost:5000 in your browser.
+   On a Mac, port 5000 is often taken by AirPlay Receiver; use another port instead:
+   ```bash
+   PORT=5050 npm run dev
+   ```
 
 ### Build for Production
 
