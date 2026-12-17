@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
+import { cameFromSite } from '@/lib/nav-history';
 import Nav from '@/v2/nav';
 import { Contact, Footer } from '@/v2/sections-c';
 import { CaseCover } from '@/v2/sections-b';
@@ -9,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 /** All case studies as a poster grid. The first (featured) case spans the full width. */
 export default function CaseStudies() {
+  const [, navigate] = useLocation();
   useThemeEngine();
 
   useEffect(() => {
@@ -36,9 +38,13 @@ export default function CaseStudies() {
       <main id="main-content">
         <section data-theme="ink" className="pt-36 md:pt-44 pb-14 md:pb-20">
           <div className="wrap">
-            <Link href="/" className="label text-fg-mute u-link">
+            <button
+              type="button"
+              onClick={() => (cameFromSite() ? window.history.back() : navigate('/'))}
+              className="label text-fg-mute u-link"
+            >
               ← Home
-            </Link>
+            </button>
             <div className="mt-10 grid md:grid-cols-12 gap-8 items-end">
               <p className="label text-fg-mute md:col-span-3">Case studies · {String(caseStudies.length).padStart(2, '0')}</p>
               <Reveal as="h1" immediate className="md:col-span-9 display-xxl font-display">

@@ -6,6 +6,7 @@ import { Work } from '@/v2/sections-b';
 import { Voices, Faq, Contact, Footer } from '@/v2/sections-c';
 import { useThemeEngine, ScrollTrigger } from '@/v2/motion';
 import { faqs } from '@/content/site';
+import { takePendingSection } from '@/lib/nav-history';
 
 const DESCRIPTION =
   'Co-founder-led performance marketing agency in Gurugram. Meta and Google Ads for D2C brands, with clear strategy, creative testing and tracking you can trust.';
@@ -31,15 +32,21 @@ export default function Home() {
 
   useEffect(() => {
     if (!ready) return;
-    const y = backNav ? homeY : null;
+    const section = takePendingSection();
+    const back = backNav ? homeY : null;
     backNav = false;
-    if (y == null || y < 2) return;
+    const target = () => {
+      const el = section ? document.getElementById(section) : null;
+      return el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : back;
+    };
+    if (target() == null || (target() as number) < 2) return;
     // The page is still growing (pinned sections, images) right after it mounts, so keep
     // re-applying the position until it holds.
     let tries = 0;
     let t: ReturnType<typeof setTimeout>;
     const go = () => {
       ScrollTrigger.refresh();
+      const y = target() as number;
       const l = (window as any).__lenis;
       l ? l.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y);
       ScrollTrigger.update();

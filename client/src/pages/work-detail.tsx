@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Link, useParams } from 'wouter';
+import { Link, useParams, useLocation } from 'wouter';
+import { cameFromSite, openHomeAt } from '@/lib/nav-history';
 import Nav from '@/v2/nav';
 import { Contact, Footer } from '@/v2/sections-c';
 import { CaseCover } from '@/v2/sections-b';
@@ -11,7 +12,15 @@ export default function WorkDetail() {
   const { slug } = useParams();
   const idx = caseStudies.findIndex((c) => c.slug === slug);
   const c = caseStudies[idx];
+  const [, navigate] = useLocation();
   useThemeEngine([slug]);
+  // Same as the browser's back button when the visitor came from another page of the site;
+  // otherwise open the home page at the case studies section.
+  const allWork = () => {
+    if (cameFromSite()) return window.history.back();
+    openHomeAt('work');
+    navigate('/');
+  };
 
   useEffect(() => {
     if (!c) return;
@@ -42,7 +51,7 @@ export default function WorkDetail() {
       <main id="main-content" key={slug}>
         <section data-theme="ink" className="pt-36 md:pt-44 pb-16">
           <div className="wrap">
-            <Link href="/#work" className="label text-fg-mute u-link">← All work</Link>
+            <button type="button" onClick={allWork} className="label text-fg-mute u-link">← All work</button>
             <div className="mt-10 flex flex-wrap gap-x-8 gap-y-2 label text-fg-mute">
               <span>{c.industry}</span>
               <span>{c.channels.join(' + ')}</span>
