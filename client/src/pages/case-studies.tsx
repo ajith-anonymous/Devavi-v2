@@ -19,7 +19,8 @@ export default function CaseStudies() {
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', 'Case studies from Devavi Media: how D2C and consumer brands grew with Meta and Google Ads.');
     const l = (window as any).__lenis;
-    l ? l.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+    l?.scrollTo(0, { immediate: true, force: true });
   }, []);
 
   useIso(() => {

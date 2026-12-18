@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { initGA } from "./lib/analytics";
 import { useAnalytics } from "./hooks/use-analytics";
 import { SmoothScroll, Cursor, scrollToId } from "@/v2/motion";
-import { notePageView } from "@/lib/nav-history";
+import { syncHistory } from "@/lib/nav-history";
 
 import Home from "@/pages/home";
 import WorkDetail from "@/pages/work-detail";
@@ -48,7 +48,7 @@ function Router() {
   useAnalytics();
   useSectionLinks();
   const [location] = useLocation();
-  useEffect(() => notePageView(), [location]);
+  useEffect(() => syncHistory(), [location]);
   
   return (
     <Switch>

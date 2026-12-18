@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams, useLocation } from 'wouter';
-import { cameFromSite, openHomeAt } from '@/lib/nav-history';
+import { stepsOutOfCaseStudies, openHomeAt } from '@/lib/nav-history';
 import Nav from '@/v2/nav';
 import { Contact, Footer } from '@/v2/sections-c';
 import { CaseCover } from '@/v2/sections-b';
@@ -14,10 +14,12 @@ export default function WorkDetail() {
   const c = caseStudies[idx];
   const [, navigate] = useLocation();
   useThemeEngine([slug]);
-  // Same as the browser's back button when the visitor came from another page of the site;
-  // otherwise open the home page at the case studies section.
+  // Steps back past every case study opened in a row (including ones reached with "Next
+  // case"), to the page the visitor first opened a case study from; if they landed directly
+  // on a case study, opens the home page at the case studies section.
   const allWork = () => {
-    if (cameFromSite()) return window.history.back();
+    const steps = stepsOutOfCaseStudies();
+    if (steps > 0) return window.history.go(-steps);
     openHomeAt('work');
     navigate('/');
   };
@@ -27,7 +29,8 @@ export default function WorkDetail() {
     document.title = `${c.brand}: ${c.headline.replace(/\.$/, "")} | Devavi Media`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', c.summary);
     const l = (window as any).__lenis;
-    l ? l.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+    l?.scrollTo(0, { immediate: true, force: true });
   }, [c]);
 
   useIso(() => {

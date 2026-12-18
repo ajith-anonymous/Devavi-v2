@@ -6,7 +6,7 @@ import { Work } from '@/v2/sections-b';
 import { Voices, Faq, Contact, Footer } from '@/v2/sections-c';
 import { useThemeEngine, ScrollTrigger } from '@/v2/motion';
 import { faqs } from '@/content/site';
-import { takePendingSection } from '@/lib/nav-history';
+import { takePendingSection, takeWentBack } from '@/lib/nav-history';
 
 const DESCRIPTION =
   'Co-founder-led performance marketing agency in Gurugram. Meta and Google Ads for D2C brands, with clear strategy, creative testing and tracking you can trust.';
@@ -14,11 +14,7 @@ const DESCRIPTION =
 // Where the visitor was on the home page when they left it, and whether they came back with the
 // browser's back button, so a case study opened from (04) returns them to (04), not the top.
 let homeY: number | null = null;
-let backNav = false;
-if (typeof window !== 'undefined') {
-  window.addEventListener('popstate', () => { backNav = true; });
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-}
+if (typeof window !== 'undefined' && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 export default function Home() {
   const [ready, setReady] = useState(false);
@@ -33,8 +29,7 @@ export default function Home() {
   useEffect(() => {
     if (!ready) return;
     const section = takePendingSection();
-    const back = backNav ? homeY : null;
-    backNav = false;
+    const back = takeWentBack() ? homeY : null;
     const target = () => {
       const el = section ? document.getElementById(section) : null;
       return el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : back;
