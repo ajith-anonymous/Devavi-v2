@@ -83,11 +83,14 @@ export function Logos() {
           {[...clientLogos, ...clientLogos].map((l, i) => (
             <div key={i} className="flex h-24 md:h-40 w-[48vw] sm:w-[32vw] lg:w-[20vw] shrink-0 items-center justify-center border-r border-fg">
               <span className="relative inline-flex h-12 md:h-16 max-w-[70%] items-center justify-center transition-transform duration-500 hover:scale-110">
+                {/* loaded up front at their known size, so a logo is already in place as it scrolls in */}
                 {/* each logo keeps its brand colours; dark- or light-ink logos swap to a version whose black/white parts suit the section theme */}
                 <img
                   src={l.src}
                   alt={`${l.name}, Devavi Media client`}
-                  loading="lazy"
+                  width={1967}
+                  height={445}
+                  decoding="async"
                   className="h-full w-auto max-w-full object-contain"
                   style={'ink' in l ? { opacity: l.ink === 'dark' ? 'calc(1 - var(--inv))' : 'var(--inv)' } : undefined}
                 />
@@ -96,7 +99,9 @@ export function Logos() {
                     src={l.alt}
                     alt=""
                     aria-hidden="true"
-                    loading="lazy"
+                    width={1967}
+                    height={445}
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-contain"
                     style={{ opacity: l.ink === 'dark' ? 'var(--inv)' : 'calc(1 - var(--inv))' }}
                   />
