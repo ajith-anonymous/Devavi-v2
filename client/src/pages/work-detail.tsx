@@ -84,7 +84,7 @@ export default function WorkDetail() {
           </section>
         )}
 
-        <section data-theme="paper" className="py-28 md:py-40">
+        <section data-theme="paper" className="pt-28 pb-12 md:pt-40 md:pb-14">
           <div className="wrap space-y-20 md:space-y-28">
             {[
               ['The challenge', c.challenge],
@@ -107,13 +107,13 @@ export default function WorkDetail() {
                 </div>
               </figure>
             )}
-            {c.note && <p className="text-sm text-fg-mute">{c.note}</p>}
+            {c.note && <p className="!mt-8 md:!mt-14 text-sm text-fg-mute">{c.note}</p>}
           </div>
         </section>
 
         <section data-theme="ink">
           <Link href={`/work/${next.slug}`} data-cursor="Next" className="group block">
-            <div className="wrap pt-24 pb-10 flex items-end justify-between gap-6">
+            <div className="wrap pt-14 md:pt-16 pb-10 flex items-end justify-between gap-6">
               <div>
                 <p className="label text-fg-mute">Next case</p>
                 <p className="mt-4 display-xl font-display transition-transform duration-700 group-hover:translate-x-4">{next.brand}</p>
