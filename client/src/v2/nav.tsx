@@ -104,24 +104,25 @@ export default function Nav() {
       </header>
 
       {/* full-screen menu */}
-      <div ref={menu} className="fixed inset-0 z-[70] hidden flex-col bg-blue text-white" style={{ clipPath: 'inset(0 0 100% 0)' }}>
-        <div className="wrap flex-1 grid lg:grid-cols-12 gap-10 pt-28 pb-10">
+      <div ref={menu} className="fixed inset-0 z-[70] hidden flex-col overflow-y-auto bg-blue text-white" style={{ clipPath: 'inset(0 0 100% 0)' }}>
+        {/* phones: sized to the screen height so everything, socials included, fits without scrolling */}
+        <div className="wrap flex-1 grid lg:grid-cols-12 gap-[3svh] md:gap-10 pt-[max(5.5rem,11svh)] pb-[3svh] md:pt-28 md:pb-10">
           <nav className="lg:col-span-8 flex flex-col justify-center" aria-label="Menu">
             {LINKS.map((x, i) => (
               <button key={x.id} onClick={() => go(x.id)} className="mi group flex items-baseline gap-5 overflow-hidden text-left">
                 <span className="flex items-baseline gap-5">
                   <span className="mono text-sm opacity-60">0{i + 1}</span>
-                  <span className="font-display font-bold tracking-[-0.05em] leading-[0.95] text-[15vw] sm:text-[11vw] lg:text-[7.5vw] transition-all duration-500 group-hover:serif-i group-hover:translate-x-4">
+                  <span className="font-display font-bold tracking-[-0.05em] leading-[0.95] text-[min(15vw,8svh)] sm:text-[min(11vw,9svh)] lg:text-[7.5vw] transition-all duration-500 group-hover:serif-i group-hover:translate-x-4">
                     {x.l}
                   </span>
                 </span>
               </button>
             ))}
           </nav>
-          <div className="lg:col-span-4 flex flex-col justify-end gap-10">
+          <div className="lg:col-span-4 flex flex-col justify-end gap-[3svh] md:gap-10">
             <div className="mf">
-              <p className="label opacity-60 mb-4">Case studies</p>
-              <div className="flex flex-col gap-2 text-lg">
+              <p className="label opacity-60 mb-[1.5svh] md:mb-4">Case studies</p>
+              <div className="flex flex-row flex-wrap gap-x-5 gap-y-1 text-base md:flex-col md:gap-2 md:text-lg">
                 {caseStudies.map((c) => (
                   <Link key={c.slug} href={`/work/${c.slug}`} onClick={() => setOpen(false)} className="u-link w-fit">
                     {c.brand}
@@ -131,13 +132,13 @@ export default function Nav() {
             </div>
             <div className="mf space-y-2">
               <p className="label opacity-60">Say hello</p>
-              <p className="text-xl select-all">{EMAIL}</p>
+              <p className="text-lg md:text-xl select-all">{EMAIL}</p>
               <div className="flex gap-5">
                 <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="u-link">LinkedIn ↗</a>
                 <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="u-link">Instagram ↗</a>
               </div>
             </div>
-            <a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer" className="mf inline-flex w-fit items-center gap-3 rounded-full bg-white px-7 py-4 font-medium text-blue">
+            <a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer" className="mf inline-flex w-fit items-center gap-3 rounded-full bg-white px-6 py-3 md:px-7 md:py-4 font-medium text-blue">
               Book a 30-min strategy call <Arrow />
             </a>
           </div>
